@@ -1,0 +1,72 @@
+{
+  "generatedAt": "2026-11-26T11:32:00+05:30",
+  "project": "ZOEL AI Knowledge Engine - AmIzent LMS",
+  "sources": [
+    {
+      "id": "source_1_lms_app",
+      "name": "Existing AmIzent LMS Application (Local Repository)",
+      "location": "C:\\Users\\ADMIN\\.gemini\\antigravity\\scratch\\amizent-tech\\src",
+      "status": "extracted",
+      "extractedArtifacts": [
+        "src/App.tsx",
+        "src/lms/LmsApp.tsx",
+        "src/lms/context/AuthContext.tsx",
+        "src/lms/types/lmsTypes.ts",
+        "src/lms/data/mockLmsData.ts",
+        "src/lms/storage/lmsStorage.ts",
+        "src/lms/components/layout/LmsSidebar.tsx",
+        "src/lms/components/layout/LmsHeader.tsx",
+        "src/lms/auth/LoginPage.tsx",
+        "src/lms/auth/AdminLoginPage.tsx",
+        "src/lms/portals/learner/*",
+        "src/lms/portals/admin/*",
+        "src/lms/portals/instructor/*",
+        "src/lms/portals/organization/*",
+        "src/data/learningData.ts",
+        "src/data/servicesData.ts"
+      ]
+    },
+    {
+      "id": "source_2_google_doc",
+      "name": "Google Documentation URL",
+      "location": "https://docs.google.com/document/d/1WAMx694pj1AdOD_sT4IYpGsx0GuCHOk_f-aZev1lGFI/edit?tab=t.quhgrcgz2ggg",
+      "status": "blocked_401",
+      "notes": "Returned HTTP 401 Unauthorized; no Google Docs plugin or Chrome remote debugging session was available. No content fabricated from this URL."
+    },
+    {
+      "id": "source_3_google_sheet",
+      "name": "Google Spreadsheet URL",
+      "location": "https://docs.google.com/spreadsheets/d/1jc7TIhanbuEgmZmrTHpfVvdht9080Hqw2DEcLQpn50I/edit?gid=761704377#gid=761704377",
+      "status": "blocked_401",
+      "notes": "Returned HTTP 401 Unauthorized; no Google Sheets plugin or Chrome remote debugging session was available. No content fabricated from this URL."
+    },
+    {
+      "id": "source_4_pdf_aminotes",
+      "name": "AmiNotes.pdf (Provided Local Export)",
+      "location": "C:\\Users\\ADMIN\\Downloads\\AmiNotes.pdf",
+      "status": "extracted",
+      "pages": 5,
+      "extractedTopics": [
+        "Main website tabs (Home, Solutions, Trainings/Courses, Resources, FAQs, Contact Sales, Login)",
+        "Training catalog topics (Generative AI, Databricks, SAP BDC/Datasphere, SAP Analytics Cloud, S/4HANA Embedded Analytics, SAP Joule, AI Engineering, AI Literacy, Snowflake AI, dbt)",
+        "Self-learning guides & SAP AI Masterclass & 6-module SAP Joule learning path",
+        "Zoel AI Assistant (free LLMs), WhatsApp group join button, Calendly scheduling, Gumroad checkout",
+        "Contact email (helloamizent@gmail.com) and social media links"
+      ]
+    },
+    {
+      "id": "source_5_pdf_meeting_notes",
+      "name": "Amizentai - 20261125 0904 IST - Notes by Gemini.pdf (Provided Local Export)",
+      "location": "C:\\Users\\ADMIN\\Downloads\\Amizentai - 20261125 0904 IST - Notes by Gemini.pdf",
+      "status": "extracted",
+      "pages": 21,
+      "extractedTopics": [
+        "Navigation depth <= 2-3 levels, visible discount banner, no red fonts, top Contact Sales form",
+        "ZOEL AI built with free LLM APIs reading provided documentation (PDF/Word)",
+        "Admin document uploads for self-learning training, curriculum preview, free demo sign-up",
+        "WhatsApp chat group access, Gumroad / Google Pay / bank / card checkout notes",
+        "Mandatory US and India privacy policy notices, support email transition note (support@amazonentai.com)"
+      ]
+    }
+  ]
+}

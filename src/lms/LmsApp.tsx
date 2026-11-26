@@ -5,6 +5,7 @@ import { LmsView, LmsRole } from './types/lmsTypes';
 import { LoginPage } from './auth/LoginPage';
 import { RegisterIndividualPage } from './auth/RegisterIndividualPage';
 import { RegisterOrgPage } from './auth/RegisterOrgPage';
+import { AdminLoginPage } from './auth/AdminLoginPage';
 
 import { LmsSidebar } from './components/layout/LmsSidebar';
 import { LmsHeader } from './components/layout/LmsHeader';
@@ -28,28 +29,48 @@ import { SettingsPage } from './portals/learner/SettingsPage';
 import { InstructorDashboard } from './portals/instructor/InstructorDashboard';
 import { CourseCreateWizard } from './portals/instructor/CourseCreateWizard';
 import { AdminDashboard } from './portals/admin/AdminDashboard';
+import { AdminDashboardOverview } from './portals/admin/AdminDashboardOverview';
+import { AdminCoursesPage } from './portals/admin/AdminCoursesPage';
+import { AdminCourseEditorPage } from './portals/admin/AdminCourseEditorPage';
+import { AdminWhatsAppGroupsPage } from './portals/admin/AdminWhatsAppGroupsPage';
+import { AdminStudentsPage } from './portals/admin/AdminStudentsPage';
+import { AdminEnrollmentsPage } from './portals/admin/AdminEnrollmentsPage';
+import { AdminSettingsPage } from './portals/admin/AdminSettingsPage';
 import { OrgDashboard } from './portals/organization/OrgDashboard';
+import { CourseCurriculumDetailPage } from '../pages/CourseCurriculumDetailPage';
 import { AppLoadingSplash } from '../components/common/AppLoadingSplash';
+import { ZoelChatWidget } from './components/zoel/ZoelChatWidget';
+import { ZoelWorkspace } from './components/zoel/ZoelWorkspace';
 
-import { ShieldCheck, Check, X, LayoutGrid, Compass, GraduationCap, Video, User } from 'lucide-react';
+import { ShieldCheck, Check, X, LayoutGrid, Compass, BookOpen, FileCheck2, User } from 'lucide-react';
 
 interface LmsAppInnerProps {
   onExitLms: () => void;
 }
 
 const LmsAppInner: React.FC<LmsAppInnerProps> = ({ onExitLms }) => {
-  const { isAuthenticated, activeRole, theme, switchRole } = useAuth();
+  const { currentUser, isAuthenticated, activeRole, theme, switchRole } = useAuth();
   const isDark = theme === 'dark';
 
   // Navigation View State
   const [currentView, setCurrentView] = useState<LmsView>('overview');
-  const [authScreen, setAuthScreen] = useState<'login' | 'register_ind' | 'register_org'>('login');
+  const [authScreen, setAuthScreen] = useState<'login' | 'register_ind' | 'register_org' | 'admin_login'>('login');
   const [selectedCourseId, setSelectedCourseId] = useState<string>('course_ai_agents');
+  const [editingCourseId, setEditingCourseId] = useState<string | null>(null);
   const [showRoleModal, setShowRoleModal] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   // If not authenticated, show premium authentication pages
   if (!isAuthenticated) {
+    if (authScreen === 'admin_login') {
+      return (
+        <AdminLoginPage
+          onBackToLearnerLogin={() => setAuthScreen('login')}
+          onExitLms={onExitLms}
+        />
+      );
+    }
+
     if (authScreen === 'register_ind') {
       return (
         <RegisterIndividualPage
@@ -74,6 +95,7 @@ const LmsAppInner: React.FC<LmsAppInnerProps> = ({ onExitLms }) => {
         onRegisterOrg={() => setAuthScreen('register_org')}
         onForgotPassword={() => alert('Password reset link sent to registered email with secure token.')}
         onExitLms={onExitLms}
+        onAdminLogin={() => setAuthScreen('admin_login')}
       />
     );
   }
@@ -83,6 +105,18 @@ const LmsAppInner: React.FC<LmsAppInnerProps> = ({ onExitLms }) => {
     setSelectedCourseId(courseId);
     setCurrentView('course_player');
   };
+
+  const handleAdminNavigate = (view: LmsView, courseId?: string) => {
+    if (courseId) {
+      setEditingCourseId(courseId);
+    }
+    setCurrentView(view);
+  };
+
+  // Role Guard: protect all admin routes from non-admin accounts
+  if (currentView.startsWith('admin_') && activeRole !== 'super_admin') {
+    setCurrentView('overview');
+  }
 
   return (
     <div className="h-screen w-screen overflow-hidden flex bg-[#F2F5FA] text-[#0B1B2B] relative select-none">
@@ -116,7 +150,13 @@ const LmsAppInner: React.FC<LmsAppInnerProps> = ({ onExitLms }) => {
         </div>
 
         {/* Viewport Content Area - independent smooth scrolling with padding for mobile bottom bar */}
-        <main className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-6 lg:p-8 pb-20 lg:pb-8 scroll-smooth">
+        <main
+          className={`flex-1 min-h-0 ${
+            currentView === 'zoel_ai'
+              ? 'p-3 sm:p-4 lg:p-6 overflow-hidden flex flex-col'
+              : 'overflow-y-auto p-3 sm:p-6 lg:p-8 pb-20 lg:pb-8 scroll-smooth'
+          }`}
+        >
 
           {/* Dynamic View Router */}
           {currentView === 'overview' && (
@@ -125,7 +165,7 @@ const LmsAppInner: React.FC<LmsAppInnerProps> = ({ onExitLms }) => {
                 <InstructorDashboard onSelectView={setCurrentView} />
               )}
               {activeRole === 'super_admin' && (
-                <AdminDashboard />
+                <AdminDashboardOverview onNavigate={handleAdminNavigate} />
               )}
               {(activeRole === 'org_admin' || activeRole === 'org_manager') && (
                 <OrgDashboard />
@@ -141,9 +181,23 @@ const LmsAppInner: React.FC<LmsAppInnerProps> = ({ onExitLms }) => {
 
           {currentView === 'explore_courses' && (
             <ExploreCoursesPage
-              onSelectCourse={handleNavigateToPlayer}
+              onSelectCourse={(id) => {
+                setSelectedCourseId(id);
+                setCurrentView('course_details');
+              }}
               onNavigateToPlayer={handleNavigateToPlayer}
               onSelectView={setCurrentView}
+            />
+          )}
+
+          {currentView === 'course_details' && (
+            <CourseCurriculumDetailPage
+              courseId={selectedCourseId}
+              onBack={() => setCurrentView('explore_courses')}
+              onEnroll={(id) => handleNavigateToPlayer(id)}
+              onRequestCallback={(courseTitle) => {
+                alert(`Callback request submitted for "${courseTitle}". Our admissions team will contact you shortly!`);
+              }}
             />
           )}
 
@@ -166,10 +220,6 @@ const LmsAppInner: React.FC<LmsAppInnerProps> = ({ onExitLms }) => {
             <LearningPathsPage
               onSelectView={setCurrentView}
             />
-          )}
-
-          {currentView === 'live_classes' && (
-            <LiveClassesPage />
           )}
 
           {currentView === 'calendar' && (
@@ -208,6 +258,19 @@ const LmsAppInner: React.FC<LmsAppInnerProps> = ({ onExitLms }) => {
             <SettingsPage />
           )}
 
+          {currentView === 'zoel_ai' && (
+            <div className="flex-1 h-full min-h-0 flex flex-col">
+              <ZoelWorkspace
+                mode="page"
+                userId={currentUser?.id || 'guest'}
+                userName={currentUser?.name || 'Learner'}
+                role={activeRole}
+                currentView={currentView}
+                onNavigateToView={setCurrentView}
+              />
+            </div>
+          )}
+
           {currentView === 'instructor_courses' && (
             <MyCoursesPage
               onNavigateToPlayer={handleNavigateToPlayer}
@@ -226,24 +289,61 @@ const LmsAppInner: React.FC<LmsAppInnerProps> = ({ onExitLms }) => {
             <InstructorDashboard onSelectView={setCurrentView} />
           )}
 
-          {currentView === 'admin_users' && (
-            <AdminDashboard />
+          {/* Admin Dedicated Routes */}
+          {currentView === 'admin_dashboard' && (
+            <AdminDashboardOverview onNavigate={handleAdminNavigate} />
           )}
 
           {currentView === 'admin_courses' && (
-            <ExploreCoursesPage
-              onSelectCourse={handleNavigateToPlayer}
-              onNavigateToPlayer={handleNavigateToPlayer}
-              onSelectView={setCurrentView}
+            <AdminCoursesPage
+              onNavigate={handleAdminNavigate}
+              onPreviewCourse={handleNavigateToPlayer}
             />
           )}
 
+          {currentView === 'admin_course_create' && (
+            <AdminCourseEditorPage
+              onBack={() => setCurrentView('admin_courses')}
+              onPreview={handleNavigateToPlayer}
+              onSaved={() => setCurrentView('admin_courses')}
+            />
+          )}
+
+          {currentView === 'admin_course_edit' && (
+            <AdminCourseEditorPage
+              courseIdToEdit={editingCourseId}
+              onBack={() => setCurrentView('admin_courses')}
+              onPreview={handleNavigateToPlayer}
+              onSaved={() => setCurrentView('admin_courses')}
+            />
+          )}
+
+          {currentView === 'admin_whatsapp_groups' && (
+            <AdminWhatsAppGroupsPage />
+          )}
+
+          {currentView === 'admin_students' && (
+            <AdminStudentsPage />
+          )}
+
+          {currentView === 'admin_enrollments' && (
+            <AdminEnrollmentsPage />
+          )}
+
+          {currentView === 'admin_settings' && (
+            <AdminSettingsPage />
+          )}
+
+          {currentView === 'admin_users' && (
+            <AdminStudentsPage />
+          )}
+
           {currentView === 'admin_organizations' && (
-            <AdminDashboard />
+            <OrgDashboard />
           )}
 
           {currentView === 'admin_reports' && (
-            <AdminDashboard />
+            <AdminEnrollmentsPage />
           )}
 
           {currentView === 'org_directory' && (
@@ -305,8 +405,8 @@ const LmsAppInner: React.FC<LmsAppInnerProps> = ({ onExitLms }) => {
                     setCurrentView('overview');
                   }}
                   className={`w-full text-left p-3 rounded-2xl flex items-center justify-between text-xs transition-all cursor-pointer border ${activeRole === item.role
-                      ? isDark ? 'bg-purple-600/30 border-purple-400 font-bold' : 'bg-[#EBF4FF] border-[#1E75E8] text-[#1E75E8] font-bold'
-                      : isDark ? 'bg-white/5 border-white/5 hover:bg-white/10' : 'bg-[#F8FBFF] border-[#DCE7F2] hover:bg-[#EAF1F8]'
+                    ? isDark ? 'bg-purple-600/30 border-purple-400 font-bold' : 'bg-[#EBF4FF] border-[#1E75E8] text-[#1E75E8] font-bold'
+                    : isDark ? 'bg-white/5 border-white/5 hover:bg-white/10' : 'bg-[#F8FBFF] border-[#DCE7F2] hover:bg-[#EAF1F8]'
                     }`}
                 >
                   <div>
@@ -327,9 +427,8 @@ const LmsAppInner: React.FC<LmsAppInnerProps> = ({ onExitLms }) => {
       <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-2xl border-t border-slate-200/80 px-3 py-1.5 flex items-center justify-around shadow-[0_-8px_25px_rgba(20,50,90,0.08)] select-none">
         <button
           onClick={() => setCurrentView('overview')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-2.5 transition-colors cursor-pointer ${
-            currentView === 'overview' ? 'text-[#1E75E8] font-bold' : 'text-slate-400 font-medium'
-          }`}
+          className={`flex flex-col items-center gap-0.5 py-1 px-2.5 transition-colors cursor-pointer ${currentView === 'overview' ? 'text-[#1E75E8] font-bold' : 'text-slate-400 font-medium'
+            }`}
         >
           <LayoutGrid className="w-5 h-5" />
           <span className="text-[10px] tracking-tight">Home</span>
@@ -337,44 +436,45 @@ const LmsAppInner: React.FC<LmsAppInnerProps> = ({ onExitLms }) => {
 
         <button
           onClick={() => setCurrentView('explore_courses')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-2.5 transition-colors cursor-pointer ${
-            currentView === 'explore_courses' ? 'text-[#1E75E8] font-bold' : 'text-slate-400 font-medium'
-          }`}
+          className={`flex flex-col items-center gap-0.5 py-1 px-2.5 transition-colors cursor-pointer ${currentView === 'explore_courses' ? 'text-[#1E75E8] font-bold' : 'text-slate-400 font-medium'
+            }`}
         >
           <Compass className="w-5 h-5" />
           <span className="text-[10px] tracking-tight">Courses</span>
         </button>
 
-        {/* Center Floating Action Pill Button */}
         <button
-          onClick={() => setCurrentView('learning_paths')}
-          title="Learning Paths"
+          onClick={() => setCurrentView('my_courses')}
+          title="My Courses"
           className="relative -top-4 w-12 h-12 rounded-full bg-gradient-to-tr from-[#12457F] via-[#1B58A6] to-[#1E75E8] text-white flex items-center justify-center shadow-lg shadow-blue-500/35 hover:scale-105 active:scale-95 transition-all cursor-pointer ring-4 ring-white"
         >
-          <GraduationCap className="w-6 h-6" />
+          <BookOpen className="w-5 h-5" />
         </button>
 
         <button
-          onClick={() => setCurrentView('live_classes')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-2.5 transition-colors cursor-pointer relative ${
-            currentView === 'live_classes' ? 'text-[#1E75E8] font-bold' : 'text-slate-400 font-medium'
-          }`}
+          onClick={() => setCurrentView('assignments')}
+          className={`flex flex-col items-center gap-0.5 py-1 px-2.5 transition-colors cursor-pointer relative ${currentView === 'assignments' ? 'text-[#1E75E8] font-bold' : 'text-slate-400 font-medium'
+            }`}
         >
-          <Video className="w-5 h-5" />
-          <span className="text-[10px] tracking-tight">Live</span>
-          <span className="absolute top-1 right-2.5 w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+          <FileCheck2 className="w-5 h-5" />
+          <span className="text-[10px] tracking-tight">Assignments</span>
         </button>
 
         <button
           onClick={() => setCurrentView('profile')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-2.5 transition-colors cursor-pointer ${
-            currentView === 'profile' ? 'text-[#1E75E8] font-bold' : 'text-slate-400 font-medium'
-          }`}
+          className={`flex flex-col items-center gap-0.5 py-1 px-2.5 transition-colors cursor-pointer ${currentView === 'profile' ? 'text-[#1E75E8] font-bold' : 'text-slate-400 font-medium'
+            }`}
         >
           <User className="w-5 h-5" />
           <span className="text-[10px] tracking-tight">Profile</span>
         </button>
       </nav>
+
+      {/* ZOEL AI – Intelligent LMS Assistant Floating Widget */}
+      <ZoelChatWidget
+        currentView={currentView}
+        onNavigateToView={setCurrentView}
+      />
 
     </div>
   );

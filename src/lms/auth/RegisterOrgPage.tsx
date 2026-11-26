@@ -31,17 +31,15 @@ export const RegisterOrgPage: React.FC<OrgRegisterProps> = ({
   };
 
   return (
-    <div className={`min-h-screen flex flex-col justify-between p-4 sm:p-8 select-none transition-colors ${
-      isDark ? 'bg-[#0E0F17] text-white' : 'bg-[#EAF1F8] text-[#122443]'
-    }`}>
-      
+    <div className={`min-h-screen flex flex-col justify-between p-4 sm:p-8 select-none transition-colors ${isDark ? 'bg-[#0E0F17] text-white' : 'bg-[#EAF1F8] text-[#122443]'
+      }`}>
+
       {/* Top Header */}
       <div className="max-w-4xl mx-auto w-full flex items-center justify-between">
         <button
           onClick={onBackToLogin}
-          className={`flex items-center gap-2 text-xs font-bold transition-colors cursor-pointer ${
-            isDark ? 'text-slate-400 hover:text-white' : 'text-[#12457F] hover:text-[#1E75E8]'
-          }`}
+          className={`flex items-center gap-2 text-xs font-bold transition-colors cursor-pointer ${isDark ? 'text-slate-400 hover:text-white' : 'text-[#12457F] hover:text-[#1E75E8]'
+            }`}
         >
           <ArrowLeft className="w-4 h-4 text-[#1E75E8]" />
           <span>Back to Sign In</span>
@@ -57,9 +55,8 @@ export const RegisterOrgPage: React.FC<OrgRegisterProps> = ({
 
       {/* Main Registration Card */}
       <div className="max-w-lg mx-auto w-full my-auto py-8">
-        <div className={`p-8 rounded-3xl border shadow-2xl space-y-6 ${
-          isDark ? 'bg-[#181924] border-white/10' : 'bg-white border-[#DCE7F2]'
-        }`}>
+        <div className={`p-8 rounded-3xl border shadow-2xl space-y-6 ${isDark ? 'bg-[#181924] border-white/10' : 'bg-white border-[#DCE7F2]'
+          }`}>
           <div className="space-y-1">
             <h2 className="text-xl font-black tracking-tight">Register Enterprise Organization</h2>
             <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-[#758EA8]'}`}>
@@ -84,9 +81,8 @@ export const RegisterOrgPage: React.FC<OrgRegisterProps> = ({
                     placeholder="e.g. Apex Global"
                     value={orgName}
                     onChange={(e) => setOrgName(e.target.value)}
-                    className={`w-full p-2.5 rounded-xl border mt-1 text-xs outline-none ${
-                      isDark ? 'bg-white/5 border-white/10' : 'bg-[#F0F6FD] border-[#DCE7F2]'
-                    }`}
+                    className={`w-full p-2.5 rounded-xl border mt-1 text-xs outline-none ${isDark ? 'bg-white/5 border-white/10' : 'bg-[#F0F6FD] border-[#DCE7F2]'
+                      }`}
                   />
                 </div>
 
@@ -98,9 +94,8 @@ export const RegisterOrgPage: React.FC<OrgRegisterProps> = ({
                     placeholder="e.g. apexglobal.com"
                     value={domain}
                     onChange={(e) => setDomain(e.target.value)}
-                    className={`w-full p-2.5 rounded-xl border mt-1 text-xs outline-none ${
-                      isDark ? 'bg-white/5 border-white/10' : 'bg-[#F0F6FD] border-[#DCE7F2]'
-                    }`}
+                    className={`w-full p-2.5 rounded-xl border mt-1 text-xs outline-none ${isDark ? 'bg-white/5 border-white/10' : 'bg-[#F0F6FD] border-[#DCE7F2]'
+                      }`}
                   />
                 </div>
               </div>
@@ -114,9 +109,8 @@ export const RegisterOrgPage: React.FC<OrgRegisterProps> = ({
                     placeholder="e.g. Marcus Thorne"
                     value={adminName}
                     onChange={(e) => setAdminName(e.target.value)}
-                    className={`w-full p-2.5 rounded-xl border mt-1 text-xs outline-none ${
-                      isDark ? 'bg-white/5 border-white/10' : 'bg-[#F0F6FD] border-[#DCE7F2]'
-                    }`}
+                    className={`w-full p-2.5 rounded-xl border mt-1 text-xs outline-none ${isDark ? 'bg-white/5 border-white/10' : 'bg-[#F0F6FD] border-[#DCE7F2]'
+                      }`}
                   />
                 </div>
 
@@ -128,9 +122,8 @@ export const RegisterOrgPage: React.FC<OrgRegisterProps> = ({
                     placeholder="m.thorne@apexglobal.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className={`w-full p-2.5 rounded-xl border mt-1 text-xs outline-none ${
-                      isDark ? 'bg-white/5 border-white/10' : 'bg-[#F0F6FD] border-[#DCE7F2]'
-                    }`}
+                    className={`w-full p-2.5 rounded-xl border mt-1 text-xs outline-none ${isDark ? 'bg-white/5 border-white/10' : 'bg-[#F0F6FD] border-[#DCE7F2]'
+                      }`}
                   />
                 </div>
               </div>
@@ -141,9 +134,8 @@ export const RegisterOrgPage: React.FC<OrgRegisterProps> = ({
                   <select
                     value={tier}
                     onChange={(e) => setTier(e.target.value)}
-                    className={`w-full p-2.5 rounded-xl border mt-1 text-xs outline-none ${
-                      isDark ? 'bg-[#181924] border-white/10 text-white' : 'bg-[#F0F6FD] border-[#DCE7F2] text-[#122443]'
-                    }`}
+                    className={`w-full p-2.5 rounded-xl border mt-1 text-xs outline-none ${isDark ? 'bg-[#181924] border-white/10 text-white' : 'bg-[#F0F6FD] border-[#DCE7F2] text-[#122443]'
+                      }`}
                   >
                     <option>Global S/4HANA Clean-Core</option>
                     <option>Enterprise Growth</option>
@@ -158,9 +150,8 @@ export const RegisterOrgPage: React.FC<OrgRegisterProps> = ({
                     min="10"
                     value={seats}
                     onChange={(e) => setSeats(Number(e.target.value))}
-                    className={`w-full p-2.5 rounded-xl border mt-1 text-xs outline-none font-mono ${
-                      isDark ? 'bg-white/5 border-white/10' : 'bg-[#F0F6FD] border-[#DCE7F2]'
-                    }`}
+                    className={`w-full p-2.5 rounded-xl border mt-1 text-xs outline-none font-mono ${isDark ? 'bg-white/5 border-white/10' : 'bg-[#F0F6FD] border-[#DCE7F2]'
+                      }`}
                   />
                 </div>
               </div>

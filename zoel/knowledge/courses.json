@@ -1,0 +1,239 @@
+{
+  "lmsCourses": [
+    {
+      "id": "course_ai_agents",
+      "title": "Autonomous Enterprise AI & Multi-Agent Systems",
+      "headline": "Learn like top IITians and achieve high-paid software jobs",
+      "category": "Generative AI & Architecture",
+      "format": "blended",
+      "level": "Enterprise",
+      "instructor": "Dr. Elena Rostova",
+      "durationHours": 16.5,
+      "totalLessons": 18,
+      "rating": 4.95,
+      "reviewsCount": 428,
+      "priceUSD": 499,
+      "isFree": false,
+      "skillIqGain": 85,
+      "previewImage": "/images/students/student-1.jpg",
+      "lmsRoute": "/#/lms (Explore Courses)",
+      "cardTrigger": "[COURSE_CARD:course_ai_agents]",
+      "whatsappGroup": {
+        "groupName": "AmIzent GenAI & Agents Cohort 2026",
+        "inviteUrl": "https://chat.whatsapp.com/invite/AmIzentAIAgentsOfficial"
+      },
+      "stepByStepProcess": [
+        "Click 'Explore Course in LMS' to inspect syllabus modules & lesson previews.",
+        "Check course prerequisites, learning outcomes, and technical requirements.",
+        "Click 'Enroll Now' to immediately add this track to your learner dashboard.",
+        "Access high-definition video lectures, interactive lab sandboxes, and quizzes.",
+        "Join the dedicated batch WhatsApp community for mentor Q&A and doubt-solving."
+      ]
+    },
+    {
+      "id": "course_sap_s4hana",
+      "title": "SAP S/4HANA Clean-Core Modernization & BTP",
+      "headline": "Master Enterprise SAP S/4HANA & BTP for global tech careers",
+      "category": "Enterprise ERP & Cloud",
+      "format": "self_paced",
+      "level": "Enterprise",
+      "instructor": "Rajesh K. Mehta",
+      "durationHours": 24.0,
+      "totalLessons": 22,
+      "rating": 4.92,
+      "reviewsCount": 310,
+      "priceUSD": 699,
+      "isFree": false,
+      "skillIqGain": 95,
+      "previewImage": "/images/students/student-2.jpg",
+      "lmsRoute": "/#/lms (Explore Courses)",
+      "cardTrigger": "[COURSE_CARD:course_sap_s4hana]",
+      "whatsappGroup": {
+        "groupName": "SAP S/4HANA Clean-Core Global Community",
+        "inviteUrl": "https://chat.whatsapp.com/invite/AmIzentSAPHanaBTPGroup"
+      },
+      "stepByStepProcess": [
+        "Click 'Explore Course in LMS' to review Clean-Core modules and SAP BTP architecture.",
+        "Review prerequisites in ERP systems and ABAP fundamentals.",
+        "Click 'Enroll Now' to unlock hands-on BTP tenant sandbox exercises.",
+        "Complete end-to-end modernization labs and project evaluations.",
+        "Join the SAP Clean-Core WhatsApp group to network with global ERP specialists."
+      ]
+    },
+    {
+      "id": "course_cloud_security",
+      "title": "Multi-Cloud Zero-Trust Architecture & Threat Modeling",
+      "headline": "Become a certified Cloud Architect & land high-paying DevOps roles",
+      "category": "Cybersecurity & Cloud",
+      "format": "blended",
+      "level": "Advanced",
+      "instructor": "Sarah Jenkins",
+      "durationHours": 18.0,
+      "totalLessons": 16,
+      "rating": 4.88,
+      "reviewsCount": 295,
+      "priceUSD": 399,
+      "isFree": false,
+      "skillIqGain": 80,
+      "previewImage": "/images/students/student-3.jpg",
+      "lmsRoute": "/#/lms (Explore Courses)",
+      "cardTrigger": "[COURSE_CARD:course_cloud_security]",
+      "whatsappGroup": {
+        "groupName": "Zero-Trust Cloud Architects Guild",
+        "inviteUrl": "https://chat.whatsapp.com/invite/AmIzentCloudSecurityDevSecOps"
+      },
+      "stepByStepProcess": [
+        "Click 'Explore Course in LMS' to preview threat modeling and identity labs.",
+        "Verify requirements for cloud CLI and container environments.",
+        "Click 'Enroll Now' to gain access to virtual cloud lab environments.",
+        "Follow step-by-step security drills and earn your Zero-Trust Pass credential.",
+        "Join the WhatsApp Architects Guild for peer code reviews and live assistance."
+      ]
+    },
+    {
+      "id": "course_clixie_interactive",
+      "title": "Clixie-Grade Interactive AI Learning Engineering",
+      "headline": "Architect next-gen interactive media, LLMs & full-stack web platforms",
+      "category": "Learning Tech & Frontend",
+      "format": "self_paced",
+      "level": "Intermediate",
+      "instructor": "Jason Jones",
+      "durationHours": 12.0,
+      "totalLessons": 14,
+      "rating": 4.90,
+      "reviewsCount": 180,
+      "priceUSD": 0,
+      "isFree": true,
+      "skillIqGain": 70,
+      "previewImage": "/images/students/student-4.jpg",
+      "lmsRoute": "/#/lms (Explore Courses)",
+      "cardTrigger": "[COURSE_CARD:course_clixie_interactive]",
+      "whatsappGroup": {
+        "groupName": "Interactive Web & EdTech Builders",
+        "inviteUrl": "https://chat.whatsapp.com/invite/AmIzentClixieDevs"
+      },
+      "stepByStepProcess": [
+        "Click 'Explore Course in LMS' to launch the free course overview.",
+        "Review frontend TypeScript and media API modules.",
+        "Click 'Start Learning' for immediate instant enrollment (₹0 Free Tier).",
+        "Build your own interactive video checkpoint widget capstone.",
+        "Share your projects in the developer WhatsApp group for mentor feedback."
+      ]
+    },
+    {
+      "id": "course_live_genai",
+      "title": "Live Masterclass: Generative AI Agents in Production",
+      "headline": "Master production Generative AI swarms and autonomous agent workflows",
+      "category": "Generative AI & Architecture",
+      "format": "live",
+      "level": "Enterprise",
+      "instructor": "Dr. Elena Rostova",
+      "durationHours": 6.0,
+      "totalLessons": 4,
+      "rating": 4.98,
+      "reviewsCount": 154,
+      "priceUSD": 299,
+      "isFree": false,
+      "skillIqGain": 90,
+      "previewImage": "/images/students/student-5.jpg",
+      "lmsRoute": "/#/lms (Explore Courses)",
+      "cardTrigger": "[COURSE_CARD:course_live_genai]",
+      "whatsappGroup": {
+        "groupName": "GenAI Live Cohort VIP Lounge",
+        "inviteUrl": "https://chat.whatsapp.com/invite/AmIzentLiveGenAIMasterclass"
+      },
+      "stepByStepProcess": [
+        "Click 'Explore Course in LMS' to check live session times and agenda.",
+        "Confirm seat availability (cohort limited to maintain live interaction quality).",
+        "Click 'Enroll Now' to receive Google Meet / Zoom classroom credentials.",
+        "Attend weekend live coding sessions and ask questions in real time.",
+        "Join the VIP WhatsApp group for post-session code drops and recordings."
+      ]
+    },
+    {
+      "id": "course_clean_abap",
+      "title": "Modern Clean ABAP Cloud & BTP Extensibility",
+      "headline": "Master ABAP Cloud, RAP & Event Mesh for enterprise modernization",
+      "category": "Enterprise ERP & Cloud",
+      "format": "self_paced",
+      "level": "Advanced",
+      "instructor": "Rajesh K. Mehta",
+      "durationHours": 20.0,
+      "totalLessons": 18,
+      "rating": 4.90,
+      "reviewsCount": 180,
+      "priceUSD": 449,
+      "isFree": false,
+      "skillIqGain": 85,
+      "previewImage": "/images/students/student-6.jpg",
+      "lmsRoute": "/#/lms (Explore Courses)",
+      "cardTrigger": "[COURSE_CARD:course_clean_abap]",
+      "whatsappGroup": {
+        "groupName": "Clean ABAP Cloud Innovators",
+        "inviteUrl": "https://chat.whatsapp.com/invite/AmIzentCleanABAPCloud"
+      },
+      "stepByStepProcess": [
+        "Click 'Explore Course in LMS' to inspect ABAP Cloud modules & code samples.",
+        "Review your ABAP/OOP prerequisites and SAP development tools setup.",
+        "Click 'Enroll Now' to access cloud sandbox instances and exercise workbooks.",
+        "Complete the capstone RAP service implementation.",
+        "Join the WhatsApp community for expert peer review and certification prep."
+      ]
+    }
+  ],
+  "learningPaths": [
+    {
+      "id": "path_ai_architect",
+      "title": "Enterprise AI & Autonomous Agent Architect",
+      "durationHours": 64,
+      "level": "Advanced",
+      "stagesCount": 5
+    },
+    {
+      "id": "path_cloud_security",
+      "title": "Zero Trust DevSecOps & Multi-Cloud Defense",
+      "durationHours": 48,
+      "level": "Enterprise",
+      "stagesCount": 3
+    },
+    {
+      "id": "path_sap_clean_core",
+      "title": "SAP S/4HANA Clean-Core Modernization Specialist",
+      "durationHours": 42,
+      "level": "Advanced",
+      "stagesCount": 3
+    }
+  ],
+  "plannedCatalogTopicsFromAmiNotes": [
+    "Generative AI",
+    "Databricks Data Engineering",
+    "Databricks Gen AI Agent Creation",
+    "SAP BDC / Datasphere Data Modelling",
+    "SAP Analytics Cloud Planning",
+    "Business Intelligence with SAP Analytics Cloud",
+    "S/4HANA Embedded Analytics",
+    "SAP Joule",
+    "SAP AI Masterclass (AI Fundamentals, SAP Joule, SAP AI Foundation, SAP Generative AI Hub, SAP AI Core, SAP AI Certification)",
+    "AI Engineering",
+    "AI Literacy",
+    "Snowflake AI",
+    "OpenAI",
+    "Gemini",
+    "AI Tools",
+    "Agents Creation",
+    "dbt",
+    "Mastering AI Prompt Fundamentals",
+    "AI Prompt Library"
+  ],
+  "sapJouleFreeLearningPathFromAmiNotes": {
+    "title": "SAP Joule Structured Learning Path (22 Resources, 6 Modules)",
+    "modules": [
+      "Module 1: Understanding SAP Joule (Foundation)",
+      "Module 2: Joule Across SAP Products (S/4HANA, Ariba, BTP & Build, SAC, Integration Suite)",
+      "Module 3: Real Business Use Cases (Order-to-Cash, Finance FICO, HR, S/4HANA)",
+      "Module 4: Building with Joule (Joule Studio, SAP Joule Agents, Joule for Developers)",
+      "Module 5: Enterprise AI (Data Privacy & Security, Document Grounding)",
+      "Module 6: Career, Future & Certification (SAP Joule Studio Developer Certification)"
+    ]
+  }
+}

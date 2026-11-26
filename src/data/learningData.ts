@@ -2,234 +2,327 @@ import { LearningPath } from '../types';
 
 export const learningPathsData: LearningPath[] = [
   {
-    id: 'sap-clean-core-s4hana',
-    title: 'SAP S/4HANA & Clean-Core Cloud Architecture',
-    level: 'Enterprise Advanced',
-    category: 'Enterprise ERP & Cloud',
-    description: 'Master modern SAP S/4HANA Cloud (RISE & GROW with SAP), clean-core development standards on SAP BTP, and automated CeleRITE migration frameworks.',
-    technologies: ['SAP S/4HANA', 'SAP BTP', 'ABAP Cloud', 'SAP Analytics Cloud', 'RESTful Application Programming (RAP)', 'SAP Event Mesh'],
-    durationWeeks: '10-12 Weeks',
-    learningStages: [
+    "id": "ai-engineering-fde",
+    "title": "AI Engineering and Forward Deployed Engineering",
+    "level": "Advanced",
+    "category": "Artificial Intelligence",
+    "description": "Build production AI systems: LLM APIs, RAG, multi-agent systems with MCP, evaluation, guardrails, security, and forward deployed customer implementation.",
+    "technologies": [
+      "Python",
+      "LLM APIs",
+      "RAG",
+      "MCP (Model Context Protocol)",
+      "Evals",
+      "Docker",
+      "LLMOps"
+    ],
+    "durationWeeks": "8-10 Weeks",
+    "learningStages": [
       {
-        stage: 'Discover',
-        details: 'Audit legacy SAP ECC custom code, technical debt, and formulate clean-core migration readiness.'
+        "stage": "Foundations",
+        "details": "Call major LLM APIs, model selection, structured output, and latency/cost control."
       },
       {
-        stage: 'Learn',
-        details: 'Deep dive into SAP BTP side-by-side extensibility, RAP model, and event-driven architectures.'
+        "stage": "Context & RAG",
+        "details": "Advanced RAG pipelines, chunking, embeddings, hybrid search, and citation mechanisms."
       },
       {
-        stage: 'Practice',
-        details: 'Execute automated code remediation with CeleRITE framework and configure SAP BTP Integration Suite.'
+        "stage": "Agents & MCP",
+        "details": "Agent planning loops, tool use, Model Context Protocol integration, and human-in-the-loop."
       },
       {
-        stage: 'Grow',
-        details: 'Deploy production-grade clean-core extensions and validate automated regression testing benchmarks.'
+        "stage": "FDE & Deployment",
+        "details": "Enterprise delivery as an FDE, turning AI concepts into reliable production systems."
       }
     ],
-    skillsAcquired: [
-      'Clean-Core S/4HANA Architecture',
-      'SAP BTP Side-by-Side Extensibility',
-      'ABAP Cloud & RAP Programming Model',
-      'SAP Integration Suite & Event Mesh'
+    "skillsAcquired": [
+      "AI Engineering",
+      "Forward Deployed Engineering",
+      "MCP Servers",
+      "RAG Architecture",
+      "LLMOps & Evals"
     ]
   },
   {
-    id: 'ai-ml-engineering',
-    title: 'Generative AI & Agentic Systems Engineering',
-    level: 'Enterprise Advanced',
-    category: 'Artificial Intelligence',
-    description: 'Master the architecture of production generative AI systems, autonomous agent workflows, RAG pipelines, and enterprise safety guardrails.',
-    technologies: ['Python', 'LangChain', 'LlamaIndex', 'Vector DBs', 'OpenAI API', 'Ollama', 'FastAPI'],
-    durationWeeks: '8-10 Weeks',
-    learningStages: [
+    "id": "databricks-data-genai",
+    "title": "Data Engineering and Generative AI on Databricks",
+    "level": "Advanced",
+    "category": "Data & AI Engineering",
+    "description": "From lakehouse foundations to production pipelines and GenAI applications on Databricks: Spark, Delta Lake, Unity Catalog, and RAG.",
+    "technologies": [
+      "Databricks",
+      "Apache Spark",
+      "Delta Lake",
+      "Unity Catalog",
+      "Genie",
+      "Medallion Architecture"
+    ],
+    "durationWeeks": "10-12 Weeks",
+    "learningStages": [
       {
-        stage: 'Discover',
-        details: 'Evaluate current Python/ML fluency and understand business use cases for LLM adoption.'
+        "stage": "Platform & Lakehouse",
+        "details": "Databricks workspace, Spark core, Delta Lake transactions, and table optimization."
       },
       {
-        stage: 'Learn',
-        details: 'Explore embeddings, vector search, orchestration patterns, and multi-agent coordination frameworks.'
+        "stage": "Medallion Pipeline",
+        "details": "Ingest raw data and refine through bronze, silver, and gold analytical layers."
       },
       {
-        stage: 'Practice',
-        details: 'Implement hands-on RAG systems, function-calling workflows, and interactive test harnesses.'
+        "stage": "Governance & BI",
+        "details": "Secure data with Unity Catalog, write SQL analytics, and power dashboards with Genie."
       },
       {
-        stage: 'Grow',
-        details: 'Deploy an enterprise-grade autonomous customer support or document analysis agent into staging.'
+        "stage": "GenAI & Agents",
+        "details": "Build RAG assistants, vector search, and AI agents directly on governed Databricks data."
       }
     ],
-    skillsAcquired: [
-      'Multi-Agent Choreography',
-      'RAG & Hybrid Search Architecture',
-      'Context Engineering & Prompt Guardrails',
-      'Evaluation & Telemetry for LLMs'
+    "skillsAcquired": [
+      "Apache Spark & Delta Lake",
+      "Unity Catalog Governance",
+      "Lakehouse Architecture",
+      "Databricks GenAI"
     ]
   },
   {
-    id: 'cloud-devops',
-    title: 'Cloud-Native Architecture & DevSecOps Modernization',
-    level: 'Intermediate',
-    category: 'Cloud & Infrastructure',
-    description: 'Transform legacy infrastructure thinking into resilient, containerized, automated cloud deployment pipelines on AWS and Azure.',
-    technologies: ['Kubernetes', 'Docker', 'Terraform', 'GitHub Actions', 'AWS / Azure', 'Prometheus'],
-    durationWeeks: '10-12 Weeks',
-    learningStages: [
+    "id": "genai-practitioner",
+    "title": "Generative AI Practitioner: Claude & OpenAI",
+    "level": "Intermediate",
+    "category": "Artificial Intelligence",
+    "description": "From understanding generative AI to building tools, skills, agents, and integrations with Claude and OpenAI.",
+    "technologies": [
+      "Claude 3.7",
+      "OpenAI GPT-4o",
+      "Claude Code",
+      "MCP Client",
+      "Prompt Engineering",
+      "Python"
+    ],
+    "durationWeeks": "6-8 Weeks",
+    "learningStages": [
       {
-        stage: 'Discover',
-        details: 'Baseline cloud knowledge, network fundamentals, and identify infrastructure bottlenecks.'
+        "stage": "GenAI Fundamentals",
+        "details": "How LLMs work, token economics, context windows, and modern AI ecosystem."
       },
       {
-        stage: 'Learn',
-        details: 'Deep dive into microservices patterns, container orchestration, and Infrastructure as Code.'
+        "stage": "Prompt Engineering",
+        "details": "Few-shot prompting, chain-of-thought, system prompts, and custom skill building."
       },
       {
-        stage: 'Practice',
-        details: 'Build declarative GitOps pipelines, configure ingress controllers, and enforce automated vulnerability scanning.'
+        "stage": "Claude Code 101",
+        "details": "Terminal-based agentic software engineering and code generation workflows."
       },
       {
-        stage: 'Grow',
-        details: 'Architect a self-healing, multi-zone Kubernetes cluster with automated zero-downtime rollouts.'
+        "stage": "MCP & Agent Tools",
+        "details": "Connect Claude and OpenAI to external tools, APIs, and business data using MCP."
       }
     ],
-    skillsAcquired: [
-      'Production Kubernetes Administration',
-      'Declarative Infrastructure as Code (Terraform)',
-      'Automated DevSecOps Security Gates',
-      'Observability with OpenTelemetry'
+    "skillsAcquired": [
+      "Claude & OpenAI Prompting",
+      "Claude Code Automation",
+      "MCP Integration",
+      "Agent Workflows"
     ]
   },
   {
-    id: 'fullstack-modern',
-    title: 'Modern Full-Stack & Distributed Web Architecture',
-    level: 'Intermediate',
-    category: 'Software Engineering',
-    description: 'Build lightning-fast, accessible, enterprise-grade web applications utilizing modern TypeScript, React, modular backend patterns, and resilient APIs.',
-    technologies: ['TypeScript', 'React', 'Node.js / Go', 'PostgreSQL', 'Tailwind CSS', 'GraphQL', 'REST'],
-    durationWeeks: '12 Weeks',
-    learningStages: [
+    "id": "sap-analytics-cloud",
+    "title": "SAP Analytics Cloud: Reporting and Planning",
+    "level": "Enterprise",
+    "category": "Enterprise ERP & Cloud",
+    "description": "Master both sides of SAP Analytics Cloud (SAC): reporting, dashboards, augmented AI insights, and collaborative enterprise planning.",
+    "technologies": [
+      "SAP Analytics Cloud",
+      "SAC Stories",
+      "Data Modeling",
+      "Planning Models",
+      "Smart Predict",
+      "SAC Scripting"
+    ],
+    "durationWeeks": "8-10 Weeks",
+    "learningStages": [
       {
-        stage: 'Discover',
-        details: 'Audit frontend and backend habits, state management patterns, and system design acumen.'
+        "stage": "Foundations & Models",
+        "details": "SAC architecture, live & import connections, and multi-source data modeling."
       },
       {
-        stage: 'Learn',
-        details: 'Study modern React architecture, server-side rendering, type-safe API contracts, and database indexing.'
+        "stage": "Stories & Dashboards",
+        "details": "Design high-impact executive dashboards with responsive layouts and charts."
       },
       {
-        stage: 'Practice',
-        details: 'Build responsive design system components, write automated unit & integration tests, and profile web vitals.'
+        "stage": "Augmented Analytics",
+        "details": "Leverage Smart Insights, Search to Insight, and automated forecast predictions."
       },
       {
-        stage: 'Grow',
-        details: 'Deliver an end-to-end multi-tenant dashboard with role-based access control and high test coverage.'
+        "stage": "Enterprise Planning",
+        "details": "Budgeting, predictive forecasting cycles, data actions, and allocations."
       }
     ],
-    skillsAcquired: [
-      'Clean Code & Domain-Driven Design',
-      'Full-Stack Type Safety with TypeScript',
-      'Design System Engineering & Web Vitals',
-      'Database Optimization & Connection Pooling'
+    "skillsAcquired": [
+      "SAC Reporting & Stories",
+      "Enterprise Planning & Budgeting",
+      "Data Actions & Allocations",
+      "Smart Predict"
     ]
   },
   {
-    id: 'data-analytics-bi',
-    title: 'Enterprise Data Engineering & Intelligent Analytics',
-    level: 'Foundational',
-    category: 'Data & Analytics',
-    description: 'From raw messy spreadsheets to automated data pipelines, modern data warehousing, and compelling executive storytelling dashboards.',
-    technologies: ['SQL', 'Python', 'dbt', 'Snowflake', 'Power BI / Tableau', 'Airflow'],
-    durationWeeks: '8 Weeks',
-    learningStages: [
+    "id": "sap-datasphere-bdc",
+    "title": "SAP Business Data Cloud & Datasphere",
+    "level": "Enterprise",
+    "category": "Enterprise ERP & Cloud",
+    "description": "SAP data and AI platform from the ground up: SAP Datasphere modeling, Business Data Cloud data products, and SAC integration.",
+    "technologies": [
+      "SAP Datasphere",
+      "Business Data Cloud (BDC)",
+      "Data Builder",
+      "Analytic Models",
+      "BW Bridge",
+      "Joule"
+    ],
+    "durationWeeks": "8-10 Weeks",
+    "learningStages": [
       {
-        stage: 'Discover',
-        details: 'Analyze current data literacy and business reporting friction across business units.'
+        "stage": "Datasphere Core",
+        "details": "Spaces, connections to SAP & non-SAP sources, replication, and data federation."
       },
       {
-        stage: 'Learn',
-        details: 'Master advanced analytical SQL, dimensional modeling, transformation with dbt, and visualization principles.'
+        "stage": "Data Modeling",
+        "details": "Graphical and SQL data modeling, associations, hierarchies, and analytic models."
       },
       {
-        stage: 'Practice',
-        details: 'Transform messy raw schemas into unified clean data marts with automated validation tests.'
+        "stage": "Data Products & BW",
+        "details": "Publish reusable data products and execute BW modernization with BW Bridge."
       },
       {
-        stage: 'Grow',
-        details: 'Present a real-time revenue and cohort retention dashboard to simulated executive stakeholders.'
+        "stage": "AI Integration",
+        "details": "Extend enterprise data products with SAP Databricks and conversational Joule."
       }
     ],
-    skillsAcquired: [
-      'Modern Data Warehousing (Snowflake/BigQuery)',
-      'Data Modeling with dbt',
-      'Automated Data Quality Pipelines',
-      'Executive Visual Storytelling'
+    "skillsAcquired": [
+      "SAP Datasphere Architecture",
+      "Analytic Modeling",
+      "Data Products & Federation",
+      "SAP BDC & AI"
     ]
   },
   {
-    id: 'cybersecurity-defense',
-    title: 'Enterprise Cyber Defense & Zero-Trust Security',
-    level: 'Enterprise Advanced',
-    category: 'Security & Compliance',
-    description: 'Instill security rigor into every phase of software development. Protect enterprise perimeters, identities, and cloud workloads.',
-    technologies: ['OWASP Top 10', 'Zero Trust Architecture', 'OAuth 2.0 / OIDC', 'SIEM', 'CloudTrail', 'SonarQube'],
-    durationWeeks: '8-10 Weeks',
-    learningStages: [
+    "id": "sap-joule-business-ai",
+    "title": "SAP Joule Studio & Business AI",
+    "level": "Enterprise",
+    "category": "Enterprise ERP & Cloud",
+    "description": "Master SAP Business AI: build custom skills and agents in Joule Studio, connect via MCP and workflows, and build AI on SAP BTP.",
+    "technologies": [
+      "SAP Joule",
+      "Joule Studio",
+      "SAP BTP",
+      "Generative AI Hub",
+      "SAP AI Core",
+      "MCP",
+      "Workflows"
+    ],
+    "durationWeeks": "8-10 Weeks",
+    "learningStages": [
       {
-        stage: 'Discover',
-        details: 'Perform a mock red-team assessment against sample enterprise applications.'
+        "stage": "Business AI Strategy",
+        "details": "Joule overview, embedded AI across SAP S/4HANA & SuccessFactors, AI ethics."
       },
       {
-        stage: 'Learn',
-        details: 'Study modern threat modeling, identity federation, cryptographic security, and cloud compliance standards.'
+        "stage": "Joule Studio",
+        "details": "Build custom skills, triggers, parameters, and multi-step conversational agents."
       },
       {
-        stage: 'Practice',
-        details: 'Audit vulnerable codebases, patch critical vulnerabilities, and configure automated SAST/DAST gates.'
+        "stage": "Agent Connectivity",
+        "details": "Orchestrate agents across SAP & non-SAP using MCP, agent-to-agent (A2A), and APIs."
       },
       {
-        stage: 'Grow',
-        details: 'Implement a zero-trust network access (ZTNA) policy blueprint with comprehensive audit logging.'
+        "stage": "Pro-Code on BTP",
+        "details": "Build custom AI apps with Generative AI Hub, prompt management, and AI Core."
       }
     ],
-    skillsAcquired: [
-      'Threat Modeling & Secure Coding',
-      'Zero-Trust Identity Governance',
-      'Cloud Security Posture Management (CSPM)',
-      'Incident Response & Audit Readiness'
+    "skillsAcquired": [
+      "Joule Studio Development",
+      "SAP Business AI",
+      "Agent-to-Agent (A2A)",
+      "SAP BTP Generative AI Hub"
     ]
   },
   {
-    id: 'tech-leadership',
-    title: 'Engineering Leadership & Strategic Technology Fluency',
-    level: 'Foundational',
-    category: 'Leadership & Strategy',
-    description: 'Equip managers, team leads, and non-technical executives with the strategic clarity needed to steer digital initiatives and lead high-performing teams.',
-    technologies: ['System Design', 'Agile / DORA Metrics', 'Tech Debt Governance', 'Strategic Roadmapping'],
-    durationWeeks: '6 Weeks',
-    learningStages: [
+    "id": "sap-s4hana-embedded-analytics",
+    "title": "S/4HANA Embedded Analytics with CDS Views",
+    "level": "Enterprise",
+    "category": "Enterprise ERP & Cloud",
+    "description": "Real-time reporting inside SAP S/4HANA using ABAP Core Data Services (CDS), Virtual Data Model (VDM), and custom Fiori analytical apps.",
+    "technologies": [
+      "SAP S/4HANA",
+      "ABAP CDS",
+      "Virtual Data Model (VDM)",
+      "SAP Fiori",
+      "Analytical Queries",
+      "SAC Live"
+    ],
+    "durationWeeks": "8-10 Weeks",
+    "learningStages": [
       {
-        stage: 'Discover',
-        details: 'Identify team communication friction points and architectural bottlenecks.'
+        "stage": "Embedded Analytics & VDM",
+        "details": "Real-time transactional reporting, VDM view layers (Basic, Composite, Consumption)."
       },
       {
-        stage: 'Learn',
-        details: 'Explore DORA metrics, architectural trade-offs, developer retention strategies, and tech debt estimation.'
+        "stage": "ABAP CDS Modeling",
+        "details": "Write CDS view entities with joins, associations, calculations, and access controls."
       },
       {
-        stage: 'Practice',
-        details: 'Run structured architecture review meetings and simulate high-stakes capacity planning sprints.'
+        "stage": "Analytical Queries",
+        "details": "Model star schemas, dimensions, cubes, and analytical queries with annotations."
       },
       {
-        stage: 'Grow',
-        details: 'Draft a 12-month technology strategy aligned with corporate revenue and growth objectives.'
+        "stage": "Fiori & Key User Apps",
+        "details": "Custom Analytical Queries app, KPI Designer, Smart Business tiles, and SAC link."
       }
     ],
-    skillsAcquired: [
-      'Architectural Decision Making',
-      'DORA Metrics & Engineering Flow',
-      'Technical Hiring & Coaching Frameworks',
-      'Communicating Tech ROI to Executive Boards'
+    "skillsAcquired": [
+      "ABAP CDS View Entities",
+      "VDM & Analytical Queries",
+      "Fiori KPI & Reporting Apps",
+      "S/4HANA Real-time Analytics"
+    ]
+  },
+  {
+    "id": "snowflake-modelling-ai",
+    "title": "Snowflake Data Modelling and AI",
+    "level": "Advanced",
+    "category": "Data & AI Engineering",
+    "description": "From Snowflake foundations and dimensional/Data Vault modeling to Snowflake AI: Cortex functions, search, Analyst, and agents.",
+    "technologies": [
+      "Snowflake",
+      "SQL",
+      "Data Vault 2.0",
+      "Cortex AI",
+      "Cortex Search",
+      "Cortex Analyst",
+      "MCP"
+    ],
+    "durationWeeks": "8-10 Weeks",
+    "learningStages": [
+      {
+        "stage": "Foundations & Loading",
+        "details": "Snowflake architecture, virtual warehouses, Snowpipe, and streaming data loads."
+      },
+      {
+        "stage": "Data Modeling",
+        "details": "Dimensional star schemas, Data Vault 2.0 modeling, Dynamic Tables, and Semantic Layer."
+      },
+      {
+        "stage": "Cortex AI & Search",
+        "details": "AI functions in SQL, document search with Cortex Search, and vector embeddings."
+      },
+      {
+        "stage": "Talk-to-Your-Data Agents",
+        "details": "Build Cortex Analyst natural-language SQL queries and autonomous Cortex agents."
+      }
+    ],
+    "skillsAcquired": [
+      "Snowflake Data Modeling",
+      "Data Vault 2.0 & Dynamic Tables",
+      "Cortex AI & Cortex Search",
+      "Cortex Agents & MCP"
     ]
   }
 ];

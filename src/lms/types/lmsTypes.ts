@@ -15,6 +15,8 @@ export interface LmsUser {
   email: string;
   role: LmsRole;
   avatar: string;
+  phone?: string;
+  status?: 'active' | 'inactive';
   organizationId?: string;
   organizationName?: string;
   departmentId?: string;
@@ -51,7 +53,12 @@ export interface LmsLesson {
   durationMinutes: number;
   type: 'video' | 'reading' | 'quiz' | 'lab';
   videoUrl?: string;
+  pdfUrl?: string;
+  notesUrl?: string;
+  externalResourceUrl?: string;
+  contentType?: 'video' | 'pdf' | 'notes' | 'resource';
   summary: string;
+  description?: string;
   transcript?: string;
   resources?: LessonResource[];
   quiz?: QuizQuestion[];
@@ -62,6 +69,7 @@ export interface LmsModule {
   id: string;
   title: string;
   duration: string;
+  description?: string;
   lessons: LmsLesson[];
 }
 
@@ -83,14 +91,23 @@ export interface LmsCourse {
   priceUSD: number;
   isFree: boolean;
   thumbnail: string;
+  bannerImage?: string;
   badge: string;
   shortDescription: string;
   description: string;
   learningOutcomes: string[];
+  whatYouWillLearn?: string[];
+  skillsDeveloped?: string[];
+  whoShouldJoin?: string[];
+  requirements?: string[];
   modules: LmsModule[];
   tags: string[];
   skillIqGain: number;
   featured?: boolean;
+  status?: 'published' | 'draft';
+  eligibility?: string;
+  createdDate?: string;
+  updatedDate?: string;
 }
 
 export interface LmsEnrollment {
@@ -132,6 +149,32 @@ export interface LmsLiveClass {
   status: 'upcoming' | 'live' | 'completed';
   attendeesCount: number;
   recordingUrl?: string;
+  description?: string;
+  platform?: 'Google Meet' | 'Zoom' | 'Microsoft Teams' | 'Other';
+  startTime?: string;
+  endTime?: string;
+  instructions?: string;
+  isCancelled?: boolean;
+}
+
+export interface LmsWhatsAppGroup {
+  id: string;
+  courseId: string;
+  courseTitle: string;
+  groupName: string;
+  inviteUrl: string;
+  description: string;
+  status: 'active' | 'inactive';
+  createdDate: string;
+}
+
+export interface LmsAdminActivity {
+  id: string;
+  type: 'course_created' | 'course_updated' | 'course_published' | 'whatsapp_added' | 'student_enrolled';
+  title: string;
+  description: string;
+  timestamp: string;
+  adminName: string;
 }
 
 export interface LmsAssessment {
@@ -361,11 +404,19 @@ export type LmsView =
   | 'notifications'
   | 'profile'
   | 'settings'
+  | 'zoel_ai'
   | 'instructor_courses'
   | 'create_course'
   | 'instructor_analytics'
   | 'admin_users'
   | 'admin_courses'
+  | 'admin_dashboard'
+  | 'admin_course_create'
+  | 'admin_course_edit'
+  | 'admin_whatsapp_groups'
+  | 'admin_students'
+  | 'admin_enrollments'
+  | 'admin_settings'
   | 'admin_organizations'
   | 'admin_reports'
   | 'org_directory'

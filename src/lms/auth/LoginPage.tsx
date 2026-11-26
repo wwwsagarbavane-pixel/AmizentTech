@@ -1,41 +1,62 @@
 import React, { useState } from 'react';
-import { Mail, Lock, Smartphone, ChevronRight, Eye, EyeOff, Play, BarChart2, Trophy, HelpCircle } from 'lucide-react';
+import { Mail, Lock, ChevronRight, Eye, EyeOff, Play, BarChart2, Trophy, HelpCircle, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { LmsRole } from '../types/lmsTypes';
 
 interface LoginProps {
   onRegisterIndividual: () => void;
   onRegisterOrg: () => void;
   onForgotPassword: () => void;
   onExitLms: () => void;
+  onAdminLogin?: () => void;
 }
 
 export const LoginPage: React.FC<LoginProps> = ({
   onRegisterIndividual,
   onForgotPassword,
-  onExitLms
+  onExitLms,
+  onAdminLogin
 }) => {
   const { login } = useAuth();
 
   // Form State
-  const [loginMethod, setLoginMethod] = useState<'email' | 'mobile'>('email');
   const [email, setEmail] = useState('');
-  const [mobileNumber, setMobileNumber] = useState('');
   const [password, setPassword] = useState('');
-  const [otpCode, setOtpCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [showSupportModal, setShowSupportModal] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Email Sign In submission
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const loginEmail = email.trim() || 'jason.jones@amizent.com';
-    login(loginEmail, 'individual_learner');
+    setErrorMessage('');
+    
+    const loginEmail = email.trim();
+    if (!loginEmail) {
+      setErrorMessage('Please enter your email address');
+      return;
+    }
+
+    setIsSubmitting(true);
+    setTimeout(() => {
+      const success = login(loginEmail, 'individual_learner');
+      setIsSubmitting(false);
+      if (!success) {
+        setErrorMessage('Authentication failed. Please check your credentials.');
+      }
+    }, 400);
   };
 
-  const handleSocialLogin = (provider: string) => {
-    login(`demo.${provider.toLowerCase()}@amizent.com`, 'individual_learner');
+  // Google Single Sign-On integration
+  const handleGoogleLogin = () => {
+    setIsSubmitting(true);
+    setErrorMessage('');
+    setTimeout(() => {
+      // Connects with existing AuthContext
+      login('google.learner@amizent.com', 'individual_learner');
+      setIsSubmitting(false);
+    }, 500);
   };
 
   return (
@@ -130,7 +151,7 @@ export const LoginPage: React.FC<LoginProps> = ({
 
       </header>
 
-      {/* 3. Main Stage: Split Layout with Left Hero & Right Glass Card */}
+      {/* 3. Main Stage: Split Layout with Left Hero & Right Clean Card */}
       <main className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 flex-1 flex items-center my-auto py-2">
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           
@@ -139,7 +160,6 @@ export const LoginPage: React.FC<LoginProps> = ({
           {/* ============================================================== */}
           <div className="lg:col-span-6 xl:col-span-7 flex flex-col justify-start h-full pt-1 lg:pt-3 relative z-20">
             
-            {/* Top Text & Features Group (Neatly constrained so woman image to the right has full room) */}
             <div className="relative z-20 max-w-sm lg:max-w-[340px] xl:max-w-[360px]">
               
               {/* Greeting */}
@@ -154,12 +174,12 @@ export const LoginPage: React.FC<LoginProps> = ({
               </h1>
 
               {/* Description */}
-              <p className="text-sm sm:text-[15px] text-slate-500 font-normal leading-relaxed mb-6 sm:mb-7 max-w-[320px]">
+              <p className="text-sm sm:text-[15px] text-slate-500 font-normal leading-relaxed mb-4 sm:mb-5 max-w-[320px]">
                 Sign in to access your courses, track progress and achieve your goals.
               </p>
 
               {/* 3 Value-Prop Feature Bullets matching reference */}
-              <div className="space-y-3.5 mb-6">
+              <div className="space-y-3 mb-4">
                 
                 {/* 1. Access 1000+ Courses */}
                 <div className="flex items-center gap-3.5 group">
@@ -194,19 +214,19 @@ export const LoginPage: React.FC<LoginProps> = ({
               </div>
             </div>
 
-            {/* Mobile-Only fallback image for smaller screens */}
-            <div className="lg:hidden block mt-4 max-w-sm mx-auto">
+            {/* Student visual with laptop - visible on both mobile and desktop matching reference */}
+            <div className="block mt-1 sm:mt-2 lg:mt-3 max-w-[320px] sm:max-w-[380px] lg:max-w-[440px] xl:max-w-[480px] mx-auto lg:mx-0 pointer-events-none">
               <img
                 src="/smiling-woman-laptop.png"
                 alt="Smiling woman with headphones working on laptop"
-                className="w-full object-contain drop-shadow-xl"
+                className="w-full h-auto object-contain drop-shadow-[0_12px_28px_rgba(37,99,235,0.12)]"
               />
             </div>
 
           </div>
 
           {/* ============================================================== */}
-          {/* RIGHT COLUMN: Exact Frosted Glass Sign-In Card                 */}
+          {/* RIGHT COLUMN: Authentication Card (Google & Email Options)     */}
           {/* ============================================================== */}
           <div className="lg:col-span-6 xl:col-span-5 flex justify-center lg:justify-end w-full relative z-20">
             <div className="w-full max-w-[490px] rounded-[36px] sm:rounded-[42px] bg-white/95 backdrop-blur-2xl border border-white/90 p-8 sm:p-11 shadow-[0_25px_70px_rgba(30,64,175,0.09),0_6px_20px_rgba(0,0,0,0.03)] transition-all">
@@ -217,7 +237,7 @@ export const LoginPage: React.FC<LoginProps> = ({
                   Sign In
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-500 font-medium mt-1.5">
-                  Enter your credentials to access your account
+                  Choose your preferred authentication option below
                 </p>
               </div>
 
@@ -228,160 +248,17 @@ export const LoginPage: React.FC<LoginProps> = ({
                 </div>
               )}
 
-              {/* Login Method Pill Switcher (Email Login vs Mobile Login) */}
-              <div className="p-1 rounded-full bg-[#F1F5F9] flex items-center mb-6">
-                
-                {/* Email Login Pill */}
+              {/* ============================================================== */}
+              {/* OPTION 1: Continue with Google                                 */}
+              {/* ============================================================== */}
+              <div className="mb-5">
                 <button
                   type="button"
-                  onClick={() => setLoginMethod('email')}
-                  className={`flex-1 py-2.5 px-4 rounded-full flex items-center justify-center gap-2 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                    loginMethod === 'email'
-                      ? 'bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] text-white shadow-[0_4px_14px_rgba(37,99,235,0.35)]'
-                      : 'text-slate-600 hover:text-slate-900 font-medium'
-                  }`}
+                  onClick={handleGoogleLogin}
+                  disabled={isSubmitting}
+                  className="w-full py-3.5 px-4 rounded-2xl border border-slate-200/90 hover:border-slate-300 bg-white hover:bg-slate-50/80 transition-all flex items-center justify-center gap-3 text-sm font-bold text-slate-700 cursor-pointer shadow-xs hover:shadow-sm active:scale-[0.99] disabled:opacity-50"
                 >
-                  <Mail className="w-4 h-4" />
-                  <span>Email Login</span>
-                </button>
-
-                {/* Mobile Login Pill */}
-                <button
-                  type="button"
-                  onClick={() => setLoginMethod('mobile')}
-                  className={`flex-1 py-2.5 px-4 rounded-full flex items-center justify-center gap-2 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                    loginMethod === 'mobile'
-                      ? 'bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] text-white shadow-[0_4px_14px_rgba(37,99,235,0.35)]'
-                      : 'text-slate-600 hover:text-slate-900 font-medium'
-                  }`}
-                >
-                  <Smartphone className="w-4 h-4" />
-                  <span>Mobile Login</span>
-                </button>
-
-              </div>
-
-              {/* Main Credentials Form */}
-              <form onSubmit={handleSubmit} className="space-y-4">
-                
-                {loginMethod === 'email' ? (
-                  <>
-                    {/* Input 1: Email Address */}
-                    <div className="relative flex items-center rounded-2xl border border-slate-200/90 bg-white focus-within:border-[#2563EB] focus-within:ring-2 focus-within:ring-[#2563EB]/15 transition-all px-4 py-3.5">
-                      <Mail className="w-4 h-4 text-slate-400 shrink-0" />
-                      <input
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="Enter your email address"
-                        className="w-full bg-transparent border-none text-xs sm:text-sm font-medium text-[#0F172A] placeholder:text-slate-400 outline-none ml-3"
-                      />
-                    </div>
-
-                    {/* Input 2: Password */}
-                    <div className="relative flex items-center rounded-2xl border border-slate-200/90 bg-white focus-within:border-[#2563EB] focus-within:ring-2 focus-within:ring-[#2563EB]/15 transition-all px-4 py-3.5">
-                      <Lock className="w-4 h-4 text-slate-400 shrink-0" />
-                      <input
-                        type={showPassword ? 'text' : 'password'}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Enter your password"
-                        className="w-full bg-transparent border-none text-xs sm:text-sm font-medium text-[#0F172A] placeholder:text-slate-400 outline-none ml-3"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer transition-colors"
-                        title={showPassword ? 'Hide password' : 'Show password'}
-                      >
-                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    {/* Mobile Input 1: Phone Number */}
-                    <div className="relative flex items-center rounded-2xl border border-slate-200/90 bg-white focus-within:border-[#2563EB] focus-within:ring-2 focus-within:ring-[#2563EB]/15 transition-all px-4 py-3.5">
-                      <Smartphone className="w-4 h-4 text-slate-400 shrink-0" />
-                      <input
-                        type="tel"
-                        value={mobileNumber}
-                        onChange={(e) => setMobileNumber(e.target.value)}
-                        placeholder="Enter your mobile number"
-                        className="w-full bg-transparent border-none text-xs sm:text-sm font-medium text-[#0F172A] placeholder:text-slate-400 outline-none ml-3"
-                      />
-                    </div>
-
-                    {/* Mobile Input 2: OTP Code */}
-                    <div className="relative flex items-center rounded-2xl border border-slate-200/90 bg-white focus-within:border-[#2563EB] focus-within:ring-2 focus-within:ring-[#2563EB]/15 transition-all px-4 py-3.5">
-                      <Lock className="w-4 h-4 text-slate-400 shrink-0" />
-                      <input
-                        type="text"
-                        value={otpCode}
-                        onChange={(e) => setOtpCode(e.target.value)}
-                        placeholder="Enter 6-digit OTP code"
-                        className="w-full bg-transparent border-none text-xs sm:text-sm font-medium text-[#0F172A] placeholder:text-slate-400 outline-none ml-3"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => alert('New OTP sent to ' + (mobileNumber || 'your registered number'))}
-                        className="text-xs font-bold text-[#2563EB] hover:text-[#1D4ED8] hover:underline whitespace-nowrap cursor-pointer"
-                      >
-                        Resend OTP
-                      </button>
-                    </div>
-                  </>
-                )}
-
-                {/* Options Row: Remember Me & Forgot Password */}
-                <div className="flex items-center justify-between pt-1">
-                  <label className="flex items-center gap-2 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      checked={rememberMe}
-                      onChange={(e) => setRememberMe(e.target.checked)}
-                      className="w-4 h-4 rounded text-[#2563EB] focus:ring-[#2563EB] accent-[#2563EB] cursor-pointer"
-                    />
-                    <span className="text-xs font-medium text-slate-700">Remember me</span>
-                  </label>
-
-                  <button
-                    type="button"
-                    onClick={onForgotPassword}
-                    className="text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline cursor-pointer"
-                  >
-                    Forgot Password?
-                  </button>
-                </div>
-
-                {/* Primary CTA Button: Sign In > */}
-                <button
-                  type="submit"
-                  className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#2563EB] to-[#3B82F6] hover:from-[#1D4ED8] hover:to-[#2563EB] text-white font-bold text-sm sm:text-[15px] shadow-[0_8px_20px_rgba(37,99,235,0.32)] hover:shadow-[0_10px_25px_rgba(37,99,235,0.42)] transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.99] mt-3"
-                >
-                  <span>Sign In</span>
-                  <ChevronRight className="w-4 h-4 stroke-[2.5]" />
-                </button>
-
-              </form>
-
-              {/* Divider: or continue with */}
-              <div className="flex items-center gap-3 my-6">
-                <span className="flex-1 h-[1px] bg-slate-200" />
-                <span className="text-xs text-slate-400 font-medium px-1">or continue with</span>
-                <span className="flex-1 h-[1px] bg-slate-200" />
-              </div>
-
-              {/* Social Login 3-Column Grid (Google, Microsoft, Apple) */}
-              <div className="grid grid-cols-3 gap-3">
-                
-                {/* 1. Google Button */}
-                <button
-                  type="button"
-                  onClick={() => handleSocialLogin('Google')}
-                  className="py-2.5 px-3 rounded-2xl border border-slate-200/90 bg-white hover:bg-slate-50 transition-colors flex items-center justify-center gap-2 text-xs font-bold text-slate-700 cursor-pointer shadow-2xs hover:shadow-xs active:scale-95"
-                >
-                  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
                     <path
                       fill="#4285F4"
                       d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -399,48 +276,120 @@ export const LoginPage: React.FC<LoginProps> = ({
                       d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
                     />
                   </svg>
-                  <span>Google</span>
+                  <span>Continue with Google</span>
                 </button>
-
-                {/* 2. Microsoft Button */}
-                <button
-                  type="button"
-                  onClick={() => handleSocialLogin('Microsoft')}
-                  className="py-2.5 px-3 rounded-2xl border border-slate-200/90 bg-white hover:bg-slate-50 transition-colors flex items-center justify-center gap-2 text-xs font-bold text-slate-700 cursor-pointer shadow-2xs hover:shadow-xs active:scale-95"
-                >
-                  <svg className="w-4 h-4 shrink-0" viewBox="0 0 21 21">
-                    <rect x="1" y="1" width="9" height="9" fill="#f25022" />
-                    <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
-                    <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
-                    <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
-                  </svg>
-                  <span>Microsoft</span>
-                </button>
-
-                {/* 3. Apple Button */}
-                <button
-                  type="button"
-                  onClick={() => handleSocialLogin('Apple')}
-                  className="py-2.5 px-3 rounded-2xl border border-slate-200/90 bg-white hover:bg-slate-50 transition-colors flex items-center justify-center gap-2 text-xs font-bold text-slate-700 cursor-pointer shadow-2xs hover:shadow-xs active:scale-95"
-                >
-                  <svg className="w-4 h-4 shrink-0 fill-current text-slate-900" viewBox="0 0 24 24">
-                    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.63-.77 1.06-1.85.94-2.92-1 .04-2.17.67-2.82 1.44-.57.65-1.07 1.76-.94 2.8 1.11.09 2.19-.55 2.82-1.32" />
-                  </svg>
-                  <span>Apple</span>
-                </button>
-
               </div>
 
-              {/* Card Footer: Need help? Contact Support */}
-              <div className="mt-8 text-center text-xs text-slate-500 font-medium">
-                <span>Need help? </span>
+              {/* Divider: or continue with email */}
+              <div className="flex items-center gap-3 my-5">
+                <span className="flex-1 h-[1px] bg-slate-200" />
+                <span className="text-xs text-slate-400 font-medium px-1">or continue with email</span>
+                <span className="flex-1 h-[1px] bg-slate-200" />
+              </div>
+
+              {/* ============================================================== */}
+              {/* OPTION 2: Continue with Email                                  */}
+              {/* ============================================================== */}
+              <form onSubmit={handleSubmit} className="space-y-4">
+                
+                {/* Email Address */}
+                <div className="space-y-1">
+                  <label className="text-xs font-bold text-slate-700 block">Email Address</label>
+                  <div className="relative flex items-center rounded-2xl border border-slate-200/90 bg-white focus-within:border-[#2563EB] focus-within:ring-2 focus-within:ring-[#2563EB]/15 transition-all px-4 py-3">
+                    <Mail className="w-4 h-4 text-slate-400 shrink-0" />
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="e.g. name@company.com"
+                      className="w-full bg-transparent border-none text-xs sm:text-sm font-medium text-[#0F172A] placeholder:text-slate-400 outline-none ml-3"
+                    />
+                  </div>
+                </div>
+
+                {/* Password with Show/Hide toggle */}
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-bold text-slate-700 block">Password</label>
+                    <button
+                      type="button"
+                      onClick={onForgotPassword}
+                      className="text-[11px] font-bold text-[#2563EB] hover:text-[#1D4ED8] hover:underline cursor-pointer"
+                    >
+                      Forgot Password?
+                    </button>
+                  </div>
+                  <div className="relative flex items-center rounded-2xl border border-slate-200/90 bg-white focus-within:border-[#2563EB] focus-within:ring-2 focus-within:ring-[#2563EB]/15 transition-all px-4 py-3">
+                    <Lock className="w-4 h-4 text-slate-400 shrink-0" />
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Enter your password"
+                      className="w-full bg-transparent border-none text-xs sm:text-sm font-medium text-[#0F172A] placeholder:text-slate-400 outline-none ml-3"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer transition-colors"
+                      title={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Remember Me checkbox */}
+                <div className="flex items-center justify-between pt-0.5">
+                  <label className="flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={rememberMe}
+                      onChange={(e) => setRememberMe(e.target.checked)}
+                      className="w-4 h-4 rounded text-[#2563EB] focus:ring-[#2563EB] accent-[#2563EB] cursor-pointer"
+                    />
+                    <span className="text-xs font-medium text-slate-600">Remember me</span>
+                  </label>
+                </div>
+
+                {/* Sign In button */}
                 <button
-                  type="button"
-                  onClick={() => setShowSupportModal(true)}
-                  className="font-bold text-[#2563EB] hover:text-[#1D4ED8] hover:underline cursor-pointer"
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#2563EB] to-[#3B82F6] hover:from-[#1D4ED8] hover:to-[#2563EB] text-white font-bold text-sm sm:text-[15px] shadow-[0_8px_20px_rgba(37,99,235,0.32)] hover:shadow-[0_10px_25px_rgba(37,99,235,0.42)] transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.99] disabled:opacity-50 mt-2"
                 >
-                  Contact Support
+                  <span>{isSubmitting ? 'Signing in...' : 'Sign In'}</span>
+                  <ChevronRight className="w-4 h-4 stroke-[2.5]" />
                 </button>
+
+              </form>
+
+              {/* Card Footer: Need help? Contact Support */}
+              <div className="mt-7 text-center text-xs text-slate-500 font-medium space-y-2">
+                <div>
+                  <span>Need help? </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowSupportModal(true)}
+                    className="font-bold text-[#2563EB] hover:text-[#1D4ED8] hover:underline cursor-pointer"
+                  >
+                    Contact Support
+                  </button>
+                </div>
+                {onAdminLogin && (
+                  <div className="pt-2 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
+                    <span>Authorized personnel?</span>
+                    <button
+                      type="button"
+                      onClick={onAdminLogin}
+                      className="font-bold text-slate-700 hover:text-[#2563EB] underline decoration-slate-300 hover:decoration-[#2563EB] cursor-pointer"
+                    >
+                      Admin Portal
+                    </button>
+                  </div>
+                )}
               </div>
 
             </div>
@@ -449,53 +398,34 @@ export const LoginPage: React.FC<LoginProps> = ({
         </div>
       </main>
 
-      {/* 4. Hero Woman Image: Exact reference proportions, zero card overlap */}
-      <div className="hidden lg:block absolute bottom-0 left-[12%] lg:left-[14%] xl:left-[15%] 2xl:left-[16%] pointer-events-none select-none z-10">
-        <img
-          src="/smiling-woman-laptop.png"
-          alt="Smiling woman with headphones working on laptop"
-          className="w-[380px] lg:w-[430px] xl:w-[480px] 2xl:w-[520px] max-h-[55vh] object-contain object-bottom drop-shadow-[0_15px_30px_rgba(20,50,90,0.10)]"
-        />
-      </div>
-
       {/* Support Modal */}
       {showSupportModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-100">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full bg-blue-50 text-[#2563EB] flex items-center justify-center">
-                <HelpCircle className="w-5 h-5" />
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
+          <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-sm w-full space-y-4 shadow-2xl border border-slate-100">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-full bg-[#EBF4FF] text-[#2563EB] flex items-center justify-center">
+                <HelpCircle className="w-4 h-4" />
               </div>
-              <div>
-                <h3 className="text-base font-bold text-[#0F172A]">AmIzent Learner Support</h3>
-                <p className="text-xs text-slate-500">24/7 dedicated helpdesk for learners</p>
-              </div>
+              <h3 className="text-base font-black text-[#0B1B2B]">Admissions Support</h3>
             </div>
-
-            <div className="space-y-3 text-xs text-slate-600 bg-slate-50 p-4 rounded-2xl border border-slate-100 mb-6">
-              <div className="flex justify-between">
-                <span className="font-semibold">Support Desk:</span>
-                <span className="font-bold text-[#0F172A]">support@amizent.com</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="font-semibold">Learner Hotline:</span>
-                <span className="font-bold text-[#0F172A]">+1 (800) 555-0199</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="font-semibold">Average Response Time:</span>
-                <span className="font-bold text-emerald-600">&lt; 5 minutes</span>
-              </div>
-            </div>
-
+            <p className="text-xs text-slate-600 leading-relaxed">
+              For assistance with logging in, password resets, or enterprise access, email our support team at <strong className="text-[#2563EB]">inquiries@amizenttech.com</strong> or call <strong className="text-[#2563EB]">+1 (800) AMIZENT</strong>.
+            </p>
             <button
+              type="button"
               onClick={() => setShowSupportModal(false)}
-              className="w-full py-2.5 rounded-full bg-[#0F172A] hover:bg-slate-800 text-white font-bold text-xs transition-colors cursor-pointer"
+              className="w-full py-2.5 rounded-full bg-[#0B1B2B] hover:bg-black text-white text-xs font-bold cursor-pointer"
             >
               Close
             </button>
           </div>
         </div>
       )}
+
+      {/* Footer copyright */}
+      <footer className="relative z-10 py-3 text-center text-[11px] text-slate-400">
+        © 2026 AmIzent Tech Services. All rights reserved.
+      </footer>
 
     </div>
   );

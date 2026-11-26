@@ -101,24 +101,24 @@ export const Header: React.FC<HeaderProps> = ({
             />
           </div>
 
-          {/* Center Navigation Links: Why Pluralsight, Solutions, Learn, Resources, For individuals (Exact match to media_1794996446362_4b1efe5a.png) */}
+          {/* Center Navigation Links: Why AmIzent, Solutions, Courses, For Learners */}
           <nav className="hidden lg:flex items-center gap-6 xl:gap-8 text-[14px] sm:text-[15px] font-medium text-[#0B1B2B]">
 
-            {/* 1. Why Pluralsight / Why AmIzent */}
+            {/* 1. Why AmIzent */}
             <div
               className="relative py-2.5"
               onMouseEnter={() => handleMouseEnter('why')}
             >
               <button
                 onClick={() => handleNavClick('about')}
-                className={`flex items-center gap-1.5 transition-colors cursor-pointer py-1 relative font-medium ${activeDropdown === 'why' ? 'text-[#0B1B2B] font-semibold' : 'text-[#0B1B2B] hover:text-[#E11D48]'
+                className={`flex items-center gap-1.5 transition-colors cursor-pointer py-1 relative font-medium ${activeDropdown === 'why' ? 'text-[#0B1B2B] font-semibold' : 'text-[#0B1B2B] hover:text-[#2563EB]'
                   }`}
               >
                 <span>{firstTabLabel}</span>
                 <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 stroke-[2.5] ${activeDropdown === 'why' ? 'rotate-180 text-[#0B1B2B]' : 'text-[#0B1B2B]/75'
                   }`} />
                 {activeDropdown === 'why' && (
-                  <span className="absolute -bottom-2.5 left-0 right-0 h-[3px] bg-[#E11D48] rounded-t-sm" />
+                  <span className="absolute -bottom-2.5 left-0 right-0 h-[3px] bg-[#2563EB] rounded-t-sm" />
                 )}
               </button>
             </div>
@@ -130,78 +130,59 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <button
                 onClick={() => handleNavClick('solutions')}
-                className={`flex items-center gap-1.5 transition-colors cursor-pointer py-1 relative font-medium ${activeDropdown === 'solutions' ? 'text-[#0B1B2B] font-semibold' : 'text-[#0B1B2B] hover:text-[#E11D48]'
+                className={`flex items-center gap-1.5 transition-colors cursor-pointer py-1 relative font-medium ${activeDropdown === 'solutions' ? 'text-[#0B1B2B] font-semibold' : 'text-[#0B1B2B] hover:text-[#2563EB]'
                   }`}
               >
                 <span>Solutions</span>
                 <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 stroke-[2.5] ${activeDropdown === 'solutions' ? 'rotate-180 text-[#0B1B2B]' : 'text-[#0B1B2B]/75'
                   }`} />
                 {activeDropdown === 'solutions' && (
-                  <span className="absolute -bottom-2.5 left-0 right-0 h-[3px] bg-[#E11D48] rounded-t-sm" />
+                  <span className="absolute -bottom-2.5 left-0 right-0 h-[3px] bg-[#2563EB] rounded-t-sm" />
                 )}
               </button>
             </div>
 
-            {/* 3. Learn */}
+            {/* 3. Courses */}
             <div
               className="relative py-2.5"
               onMouseEnter={() => handleMouseEnter('learn')}
             >
               <button
                 onClick={() => handleNavClick('learning')}
-                className={`flex items-center gap-1.5 transition-colors cursor-pointer py-1 relative font-medium ${activeDropdown === 'learn' ? 'text-[#0B1B2B] font-semibold' : 'text-[#0B1B2B] hover:text-[#E11D48]'
+                className={`flex items-center gap-1.5 transition-colors cursor-pointer py-1 relative font-medium ${activeDropdown === 'learn' ? 'text-[#0B1B2B] font-semibold' : 'text-[#0B1B2B] hover:text-[#2563EB]'
                   }`}
               >
-                <span>Learn</span>
+                <span>Courses</span>
                 <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 stroke-[2.5] ${activeDropdown === 'learn' ? 'rotate-180 text-[#0B1B2B]' : 'text-[#0B1B2B]/75'
                   }`} />
                 {activeDropdown === 'learn' && (
-                  <span className="absolute -bottom-2.5 left-0 right-0 h-[3px] bg-[#E11D48] rounded-t-sm" />
+                  <span className="absolute -bottom-2.5 left-0 right-0 h-[3px] bg-[#2563EB] rounded-t-sm" />
                 )}
               </button>
             </div>
 
-            {/* 4. Resources */}
-            <div
-              className="relative py-2.5"
-              onMouseEnter={() => handleMouseEnter('resources')}
-            >
-              <button
-                onClick={() => handleNavClick('insights')}
-                className={`flex items-center gap-1.5 transition-colors cursor-pointer py-1 relative font-medium ${activeDropdown === 'resources' ? 'text-[#0B1B2B] font-semibold' : 'text-[#0B1B2B] hover:text-[#E11D48]'
-                  }`}
-              >
-                <span>Resources</span>
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 stroke-[2.5] ${activeDropdown === 'resources' ? 'rotate-180 text-[#0B1B2B]' : 'text-[#0B1B2B]/75'
-                  }`} />
-                {activeDropdown === 'resources' && (
-                  <span className="absolute -bottom-2.5 left-0 right-0 h-[3px] bg-[#E11D48] rounded-t-sm" />
-                )}
-              </button>
-            </div>
-
-            {/* 5. For individuals */}
+            {/* 4. For Learners */}
             <div
               className="relative py-2.5"
               onMouseEnter={() => handleMouseEnter('individuals')}
             >
               <button
                 onClick={() => handleNavClick('services')}
-                className={`flex items-center gap-1.5 transition-colors cursor-pointer py-1 relative font-medium ${activeDropdown === 'individuals' ? 'text-[#0B1B2B] font-semibold' : 'text-[#0B1B2B] hover:text-[#E11D48]'
+                className={`flex items-center gap-1.5 transition-colors cursor-pointer py-1 relative font-medium ${activeDropdown === 'individuals' ? 'text-[#0B1B2B] font-semibold' : 'text-[#0B1B2B] hover:text-[#2563EB]'
                   }`}
               >
                 <span>For Learners</span>
                 <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 stroke-[2.5] ${activeDropdown === 'individuals' ? 'rotate-180 text-[#0B1B2B]' : 'text-[#0B1B2B]/75'
                   }`} />
                 {activeDropdown === 'individuals' && (
-                  <span className="absolute -bottom-2.5 left-0 right-0 h-[3px] bg-[#E11D48] rounded-t-sm" />
+                  <span className="absolute -bottom-2.5 left-0 right-0 h-[3px] bg-[#2563EB] rounded-t-sm" />
                 )}
               </button>
             </div>
 
           </nav>
 
-          {/* Right Action: Search, Contact sales, LMS Portal & Reference Toggle */}
+          {/* Right Action: Search, Contact Option, LMS Portal & Log In */}
           <div className="hidden lg:flex items-center gap-3">
             {/* Search Icon */}
             <button
@@ -212,7 +193,7 @@ export const Header: React.FC<HeaderProps> = ({
               <Search className="w-4 h-4" />
             </button>
 
-            {/* Contact sales Pill Button matching media_1794993831704_7e6bb81a.jpg */}
+            {/* Contact Sales button (matching reference) */}
             <button
               onClick={() => handleNavClick('contact')}
               className="px-4 py-1.5 rounded-full border border-[#0B1B2B] hover:bg-[#0B1B2B] hover:text-white text-[#0B1B2B] text-xs font-bold transition-all cursor-pointer"
@@ -252,7 +233,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* ========================================================================= */}
-      {/* MEGA DROPDOWNS (Exact match to uploaded user screenshots)                  */}
+      {/* MEGA DROPDOWNS (AmIzent Tech Services Branding & Real Capabilities)       */}
       {/* ========================================================================= */}
       {activeDropdown && (
         <div
@@ -262,102 +243,110 @@ export const Header: React.FC<HeaderProps> = ({
           }}
           onMouseLeave={handleMouseLeave}
         >
-          <div className="max-w-6xl mx-auto bg-white rounded-3xl p-8 shadow-[0_25px_70px_rgba(18,69,127,0.18)] border border-slate-100 ring-1 ring-black/5">
+          <div className="max-w-6xl mx-auto bg-white rounded-3xl p-8 shadow-[0_25px_70px_rgba(37,99,235,0.14)] border border-slate-100 ring-1 ring-black/5">
 
-            {/* 1. WHY AMIZENT DROPDOWN (Screenshot media_1794993831719_258d74bc.jpg) */}
+            {/* 1. WHY AMIZENT DROPDOWN */}
             {activeDropdown === 'why' && (
               <div className="grid grid-cols-12 gap-8 text-left">
 
-                {/* Column 1: Expert-led content & Skill validation */}
-                <div className="col-span-4 space-y-6 border-r border-slate-100 pr-6">
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#E11D48] pb-1 border-b border-slate-100">
-                      <Play className="w-3.5 h-3.5 fill-current" />
-                      <span>Expert-led content</span>
-                    </div>
-                    <div className="space-y-3">
-                      <div onClick={() => handleNavClick('learning')} className="cursor-pointer group">
-                        <div className="text-xs font-black text-[#122443] group-hover:text-[#1E75E8]">Courses</div>
-                        <div className="text-[11px] text-[#5A7394]">Learn from the best with 6,500+ expert-led courses</div>
-                      </div>
-                      <div onClick={() => handleNavClick('learning')} className="cursor-pointer group">
-                        <div className="text-xs font-black text-[#122443] group-hover:text-[#1E75E8]">Learning paths</div>
-                        <div className="text-[11px] text-[#5A7394]">Go from foundation to expert with curated learning journeys</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3 pt-2">
-                    <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#E11D48] pb-1 border-b border-slate-100">
-                      <Award className="w-3.5 h-3.5 text-[#E11D48]" />
-                      <span>Skill validation</span>
-                    </div>
-                    <div className="space-y-3">
-                      <div onClick={() => handleNavClick('learning')} className="cursor-pointer group">
-                        <div className="text-xs font-black text-[#122443] group-hover:text-[#1E75E8]">Skill IQ™</div>
-                        <div className="text-[11px] text-[#5A7394]">Benchmark skills with over 500 skill assessments</div>
-                      </div>
-                      <div onClick={() => handleNavClick('learning')} className="cursor-pointer group">
-                        <div className="text-xs font-black text-[#122443] group-hover:text-[#1E75E8]">Certification prep</div>
-                        <div className="text-[11px] text-[#5A7394]">Get test-ready with practice exams and certification paths</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Column 2: Immersive experiences */}
+                {/* Column 1: Enterprise AI & Agentic Systems */}
                 <div className="col-span-4 space-y-4 border-r border-slate-100 pr-6">
-                  <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#E11D48] pb-1 border-b border-slate-100">
-                    <Cpu className="w-3.5 h-3.5 text-[#E11D48]" />
-                    <span>Immersive experiences</span>
+                  <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#2563EB] pb-2 border-b border-blue-50">
+                    <Cpu className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <span>Applied AI &amp; Agentic Systems</span>
                   </div>
                   <div className="space-y-4">
                     <div onClick={() => handleNavClick('learning')} className="cursor-pointer group">
-                      <div className="text-xs font-black text-[#122443] group-hover:text-[#1E75E8]">Hands-on labs</div>
-                      <div className="text-[11px] text-[#5A7394]">Test skills with 2,500+ real-world cloud scenarios</div>
+                      <div className="text-xs font-black text-[#122443] group-hover:text-[#2563EB] transition-colors">
+                        Forward Deployed AI Engineering
+                      </div>
+                      <div className="text-[11px] text-[#5A7394] mt-0.5">
+                        Build production AI systems: LLM APIs, RAG, and MCP tool contracts
+                      </div>
                     </div>
                     <div onClick={() => handleNavClick('learning')} className="cursor-pointer group">
-                      <div className="text-xs font-black text-[#122443] group-hover:text-[#1E75E8]">Sandboxes</div>
-                      <div className="text-[11px] text-[#5A7394]">Practice skills freely and explore tools in a secure virtual environment</div>
+                      <div className="text-xs font-black text-[#122443] group-hover:text-[#2563EB] transition-colors">
+                        Autonomous Multi-Agent Swarms
+                      </div>
+                      <div className="text-[11px] text-[#5A7394] mt-0.5">
+                        Choreograph agentic loops, task routing, and human-in-the-loop controls
+                      </div>
                     </div>
                     <div onClick={() => handleNavClick('learning')} className="cursor-pointer group">
-                      <div className="text-xs font-black text-[#122443] group-hover:text-[#1E75E8]">AmIzent AI Skill Mentor (Iris AI)</div>
-                      <div className="text-[11px] text-[#5A7394]">Your AI assistant throughout the learning journey</div>
-                    </div>
-                    <div onClick={() => handleNavClick('learning')} className="cursor-pointer group">
-                      <div className="text-xs font-black text-[#122443] group-hover:text-[#1E75E8]">Clixie Interactive Video Checkpoints</div>
-                      <div className="text-[11px] text-[#5A7394]">28+ interactive element types with automated in-stream quizzes</div>
+                      <div className="text-xs font-black text-[#122443] group-hover:text-[#2563EB] transition-colors">
+                        Defensive Guardrails &amp; LLMOps
+                      </div>
+                      <div className="text-[11px] text-[#5A7394] mt-0.5">
+                        Evaluation harnesses, safety guardrails, cost telemetry, and observability
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Column 3: Leader tools & Professional services */}
-                <div className="col-span-4 space-y-6">
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#E11D48] pb-1 border-b border-slate-100">
-                      <BarChart3 className="w-3.5 h-3.5 text-[#E11D48]" />
-                      <span>Leader tools</span>
-                    </div>
-                    <div className="space-y-3">
-                      <div onClick={() => handleNavClick('solutions')} className="cursor-pointer group">
-                        <div className="text-xs font-black text-[#122443] group-hover:text-[#1E75E8]">Advanced analytics</div>
-                        <div className="text-[11px] text-[#5A7394]">Measure progress and celebrate wins with actionable insights</div>
+                {/* Column 2: Data Engineering & Lakehouse */}
+                <div className="col-span-4 space-y-4 border-r border-slate-100 pr-6">
+                  <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#2563EB] pb-2 border-b border-blue-50">
+                    <Layers className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <span>Data Engineering &amp; Lakehouse</span>
+                  </div>
+                  <div className="space-y-4">
+                    <div onClick={() => handleNavClick('learning')} className="cursor-pointer group">
+                      <div className="text-xs font-black text-[#122443] group-hover:text-[#2563EB] transition-colors">
+                        Databricks Lakehouse &amp; GenAI
                       </div>
-                      <div onClick={() => handleNavClick('solutions')} className="cursor-pointer group">
-                        <div className="text-xs font-black text-[#122443] group-hover:text-[#1E75E8]">Integrations</div>
-                        <div className="text-[11px] text-[#5A7394]">Connect AmIzent to your org's everyday tools (Teams, Canvas, Webex)</div>
+                      <div className="text-[11px] text-[#5A7394] mt-0.5">
+                        Apache Spark, Delta Lake, Unity Catalog governance &amp; medallion pipelines
+                      </div>
+                    </div>
+                    <div onClick={() => handleNavClick('learning')} className="cursor-pointer group">
+                      <div className="text-xs font-black text-[#122443] group-hover:text-[#2563EB] transition-colors">
+                        Snowflake Modelling &amp; Cortex AI
+                      </div>
+                      <div className="text-[11px] text-[#5A7394] mt-0.5">
+                        Data Vault 2.0, Cortex Search, Cortex Analyst &amp; Talk-to-Your-Data
+                      </div>
+                    </div>
+                    <div onClick={() => handleNavClick('learning')} className="cursor-pointer group">
+                      <div className="text-xs font-black text-[#122443] group-hover:text-[#2563EB] transition-colors">
+                        Cloud Practice Sandboxes
+                      </div>
+                      <div className="text-[11px] text-[#5A7394] mt-0.5">
+                        Hands-on virtual lab sandboxes with step-by-step practical guidance
                       </div>
                     </div>
                   </div>
+                </div>
 
-                  <div className="space-y-3 pt-2">
-                    <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#E11D48] pb-1 border-b border-slate-100">
-                      <Building2 className="w-3.5 h-3.5 text-[#E11D48]" />
-                      <span>Professional services</span>
+                {/* Column 3: SAP Enterprise Cloud */}
+                <div className="col-span-4 space-y-4">
+                  <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#2563EB] pb-2 border-b border-blue-50">
+                    <Building2 className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <span>SAP Enterprise Cloud</span>
+                  </div>
+                  <div className="space-y-4">
+                    <div onClick={() => handleNavClick('learning')} className="cursor-pointer group">
+                      <div className="text-xs font-black text-[#122443] group-hover:text-[#2563EB] transition-colors">
+                        S/4HANA Embedded Analytics
+                      </div>
+                      <div className="text-[11px] text-[#5A7394] mt-0.5">
+                        Real-time operational reporting with ABAP CDS Views &amp; custom Fiori apps
+                      </div>
                     </div>
-                    <div onClick={() => handleNavClick('services')} className="cursor-pointer group">
-                      <div className="text-xs font-black text-[#122443] group-hover:text-[#1E75E8]">ProServ &amp; SAP Transformation</div>
-                      <div className="text-[11px] text-[#5A7394]">Set your org up for success with expert service consultants (Applexus Partnership)</div>
+                    <div onClick={() => handleNavClick('learning')} className="cursor-pointer group">
+                      <div className="text-xs font-black text-[#122443] group-hover:text-[#2563EB] transition-colors">
+                        SAP Datasphere &amp; Business Data Cloud
+                      </div>
+                      <div className="text-[11px] text-[#5A7394] mt-0.5">
+                        Enterprise data fabric, federation, data products &amp; SAC integration
+                      </div>
+                    </div>
+                    <div onClick={() => handleNavClick('learning')} className="cursor-pointer group">
+                      <div className="text-xs font-black text-[#122443] group-hover:text-[#2563EB] transition-colors">
+                        SAP Joule Studio &amp; Business AI
+                      </div>
+                      <div className="text-[11px] text-[#5A7394] mt-0.5">
+                        Custom Joule skills, agent-to-agent workflows &amp; SAP BTP AI Core
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -365,34 +354,33 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
             )}
 
-            {/* 2. SOLUTIONS DROPDOWN (Screenshot media_1794993831633_0fad48e3.png) */}
+            {/* 2. SOLUTIONS DROPDOWN */}
             {activeDropdown === 'solutions' && (
               <div className="grid grid-cols-12 gap-8 text-left">
 
-                {/* Column 1: Solutions we provide (6 cols) */}
+                {/* Column 1: Solutions we provide (7 cols) */}
                 <div className="col-span-7 space-y-4 border-r border-slate-100 pr-8">
-                  <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#E11D48] pb-1 border-b border-slate-100">
-                    <Sparkles className="w-3.5 h-3.5 text-[#E11D48]" />
-                    <span>Solutions we provide</span>
+                  <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#2563EB] pb-2 border-b border-blue-50">
+                    <Sparkles className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <span>Solutions We Deliver</span>
                   </div>
 
-                  <div className="space-y-3.5">
+                  <div className="space-y-2.5">
                     {[
-                      { title: 'AI Academy', desc: 'Pragmatic AI skills for business professionals' },
-                      { title: 'AI Ready', desc: 'Production-ready AI skills for software and DevOps teams' },
-                      { title: 'Cloud Ready', desc: 'Structured cloud learning, from fundamentals to specialization' },
-                      { title: 'Secure Ready', desc: 'Role-aligned security skill development and validation' },
-                      { title: 'SAP S/4HANA Clean-Core', desc: 'Applexus-powered ERP modernization, RISE/GROW & BTP' },
-                      { title: 'Instructor-led training', desc: 'Live workshops and programs for crucial initiatives' }
+                      { title: 'Applied AI & Forward Deployed Engineering', desc: 'Deploy production LLM architectures, RAG pipelines, and agent tools' },
+                      { title: 'Databricks Lakehouse & GenAI Solutions', desc: 'Architect governed medallion data pipelines and AI on Databricks' },
+                      { title: 'Snowflake Data Modelling & Cortex AI', desc: 'Modern data warehousing, Data Vault 2.0 & natural-language analytics' },
+                      { title: 'SAP S/4HANA & Clean-Core Modernization', desc: 'ABAP CDS Views, SAP Datasphere, SAC and side-by-side BTP apps' },
+                      { title: 'Enterprise Cohort Training & Mentorship', desc: 'Custom enterprise upskilling tracks with live mentor support' }
                     ].map((item) => (
                       <div
                         key={item.title}
                         onClick={() => handleNavClick('solutions')}
-                        className="cursor-pointer group hover:bg-[#F8FBFF] p-2 rounded-xl transition-colors"
+                        className="cursor-pointer group hover:bg-[#F0F6FE] p-2.5 rounded-2xl transition-colors"
                       >
-                        <div className="text-xs font-black text-[#122443] group-hover:text-[#1E75E8] flex items-center justify-between">
+                        <div className="text-xs font-black text-[#122443] group-hover:text-[#2563EB] flex items-center justify-between">
                           <span>{item.title}</span>
-                          <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity text-[#1E75E8]" />
+                          <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity text-[#2563EB]" />
                         </div>
                         <div className="text-[11px] text-[#5A7394] mt-0.5">{item.desc}</div>
                       </div>
@@ -400,27 +388,26 @@ export const Header: React.FC<HeaderProps> = ({
                   </div>
                 </div>
 
-                {/* Column 2: Who we serve (5 cols) */}
+                {/* Column 2: Who We Serve (5 cols) */}
                 <div className="col-span-5 space-y-4">
-                  <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#E11D48] pb-1 border-b border-slate-100">
-                    <Building2 className="w-3.5 h-3.5 text-[#E11D48]" />
-                    <span>Who we serve</span>
+                  <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#2563EB] pb-2 border-b border-blue-50">
+                    <Building2 className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <span>Who We Serve</span>
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     {[
-                      { title: 'Enterprise', desc: 'Workforce capability scaling for 1,000+ member organizations' },
-                      { title: 'Small business', desc: 'Targeted agile upskilling for high-velocity squads' },
-                      { title: 'Public sector', desc: 'Government, compliance and defense capability tracks' },
-                      { title: 'Nonprofits', desc: 'Accessible digital fluency and technical enablement' },
-                      { title: 'SAP & ERP Enterprises', desc: 'Clean-core digital transformation with Applexus' }
+                      { title: 'Enterprise Organizations', desc: 'Scalable technical upskilling and workforce modernization' },
+                      { title: 'High-Growth Tech Squads', desc: 'Targeted agile training in AI agents, Databricks, and Cloud' },
+                      { title: 'Universities & Campuses', desc: 'Institutional partnerships, campus seminars, and verified certs' },
+                      { title: 'Working Professionals', desc: 'Career-transition tracks into elite AI and cloud engineering roles' }
                     ].map((item) => (
                       <div
                         key={item.title}
                         onClick={() => handleNavClick('solutions')}
-                        className="cursor-pointer group hover:bg-[#F8FBFF] p-2 rounded-xl transition-colors"
+                        className="cursor-pointer group hover:bg-[#F0F6FE] p-2.5 rounded-2xl transition-colors"
                       >
-                        <div className="text-xs font-black text-[#122443] group-hover:text-[#1E75E8]">{item.title}</div>
+                        <div className="text-xs font-black text-[#122443] group-hover:text-[#2563EB]">{item.title}</div>
                         <div className="text-[11px] text-[#5A7394] mt-0.5">{item.desc}</div>
                       </div>
                     ))}
@@ -430,155 +417,95 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
             )}
 
-            {/* 3. LEARN DROPDOWN (Screenshot media_1794993831625_c2a013d7.png) */}
+            {/* 3. COURSES DROPDOWN */}
             {activeDropdown === 'learn' && (
-              <div className="max-w-md mx-auto text-left space-y-4">
-                <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#E11D48] pb-1 border-b border-slate-100">
-                  <Terminal className="w-3.5 h-3.5 text-[#E11D48]" />
-                  <span>Learn</span>
+              <div className="max-w-3xl mx-auto text-left space-y-4">
+                <div className="flex items-center justify-between pb-2 border-b border-blue-50">
+                  <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#2563EB]">
+                    <Terminal className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <span>Certified Engineering Programs</span>
+                  </div>
+                  <span className="text-[11px] text-slate-400 font-bold">8 Comprehensive Syllabi</span>
                 </div>
 
-                <div className="space-y-1">
+                <div className="grid grid-cols-2 gap-2">
                   {[
-                    'Artificial intelligence',
-                    'Cloud',
-                    'Data',
-                    'IT Ops',
-                    'Security',
-                    'Software development',
-                    'SAP S/4HANA & Clean-Core Cloud',
-                    'Business & professional development'
-                  ].map((topic) => (
+                    { id: 'ai-engineering-fde', title: 'AI Engineering & Forward Deployed Engineering (FDE)' },
+                    { id: 'databricks-data-genai', title: 'Data Engineering & Generative AI on Databricks' },
+                    { id: 'genai-practitioner', title: 'Generative AI Practitioner: Claude & OpenAI' },
+                    { id: 'sap-analytics-cloud', title: 'SAP Analytics Cloud: Reporting & Planning' },
+                    { id: 'sap-datasphere-bdc', title: 'SAP Business Data Cloud & Datasphere' },
+                    { id: 'sap-joule-business-ai', title: 'SAP Joule Studio & Business AI' },
+                    { id: 'sap-s4hana-embedded-analytics', title: 'S/4HANA Embedded Analytics with CDS Views' },
+                    { id: 'snowflake-modelling-ai', title: 'Snowflake Data Modelling & AI' }
+                  ].map((c) => (
                     <div
-                      key={topic}
+                      key={c.id}
                       onClick={() => handleNavClick('learning')}
-                      className="px-3 py-2 rounded-xl text-xs font-black text-[#122443] hover:text-[#1E75E8] hover:bg-[#F0F6FD] cursor-pointer transition-colors"
+                      className="px-3.5 py-2.5 rounded-xl text-xs font-bold text-[#122443] hover:text-[#2563EB] hover:bg-[#F0F6FE] cursor-pointer transition-colors flex items-center justify-between group"
                     >
-                      {topic}
+                      <span className="truncate pr-2">{c.title}</span>
+                      <ArrowRight className="w-3 h-3 text-[#2563EB] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
                     </div>
                   ))}
                 </div>
 
-                <div className="pt-2 border-t border-slate-100">
+                <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                  <span className="text-[11px] text-slate-500 font-medium">
+                    Hands-on cloud sandboxes, cohort cohorts &amp; verified certificates
+                  </span>
                   <button
                     onClick={() => handleNavClick('learning')}
-                    className="text-xs font-black text-[#E11D48] hover:text-[#BE123C] flex items-center gap-1.5 cursor-pointer uppercase tracking-wider"
+                    className="text-xs font-black text-[#2563EB] hover:text-[#1D4ED8] flex items-center gap-1.5 cursor-pointer uppercase tracking-wider"
                   >
-                    <span>Browse all topics</span>
+                    <span>Explore All Courses</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
             )}
 
-            {/* 4. RESOURCES DROPDOWN (Screenshot media_1794993831704_7e6bb81a.jpg) */}
-            {activeDropdown === 'resources' && (
-              <div className="grid grid-cols-12 gap-8 text-left">
-
-                {/* Column 1: Learn */}
-                <div className="col-span-3 space-y-3 border-r border-slate-100 pr-4">
-                  <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#E11D48] pb-1 border-b border-slate-100">
-                    <BookOpen className="w-3.5 h-3.5 text-[#E11D48]" />
-                    <span>Learn</span>
-                  </div>
-                  <div className="space-y-2 text-xs font-bold text-[#122443]">
-                    {['Case studies', 'Podcasts', 'Reports', 'Tech guides', 'Video series'].map((item) => (
-                      <div key={item} onClick={() => handleNavClick('insights')} className="hover:text-[#1E75E8] cursor-pointer py-1">{item}</div>
-                    ))}
-                  </div>
-                  <div className="pt-4">
-                    <button onClick={() => handleNavClick('insights')} className="text-xs font-black text-[#E11D48] flex items-center gap-1 hover:underline cursor-pointer">
-                      <span>Resource hub</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Column 2: Connect */}
-                <div className="col-span-2 space-y-3 border-r border-slate-100 pr-4">
-                  <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#E11D48] pb-1 border-b border-slate-100">
-                    <Calendar className="w-3.5 h-3.5 text-[#E11D48]" />
-                    <span>Connect</span>
-                  </div>
-                  <div className="space-y-2 text-xs font-bold text-[#122443]">
-                    {['Events', 'Webinars'].map((item) => (
-                      <div key={item} onClick={() => handleNavClick('contact')} className="hover:text-[#1E75E8] cursor-pointer py-1">{item}</div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Column 3: Blog */}
-                <div className="col-span-3 space-y-3 border-r border-slate-100 pr-4">
-                  <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#E11D48] pb-1 border-b border-slate-100">
-                    <FileText className="w-3.5 h-3.5 text-[#E11D48]" />
-                    <span>Blog</span>
-                  </div>
-                  <div className="space-y-2 text-xs font-bold text-[#122443]">
-                    {['Blog home', 'Software dev', 'Cloud', 'IT Ops', 'Data', 'Security'].map((item) => (
-                      <div key={item} onClick={() => handleNavClick('insights')} className="hover:text-[#1E75E8] cursor-pointer py-1">{item}</div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Column 4: Featured resource */}
-                <div className="col-span-4 space-y-3">
-                  <div className="text-xs font-black uppercase tracking-wider text-[#12457F] pb-1 border-b border-slate-100">
-                    Featured resource
-                  </div>
-                  <div className="p-3 bg-gradient-to-br from-[#F8FBFF] to-white rounded-2xl border border-slate-200 space-y-2">
-                    <div className="aspect-[16/9] rounded-xl bg-gradient-to-tr from-[#1E75E8] to-[#0B2B50] flex flex-col justify-center items-center text-white p-4 shadow-sm text-center">
-                      <span className="text-[10px] uppercase font-mono font-bold tracking-widest text-[#38BDF8]">REPORT</span>
-                      <span className="text-base font-black tracking-tight mt-1">2026 Tech Forecast</span>
-                      <span className="text-[10px] text-white/80 mt-1">Generative AI, SAP Cloud &amp; Workforce Agility</span>
-                    </div>
-                    <p className="text-[11px] text-[#5A7394] leading-relaxed">
-                      1,500+ tech insiders share what's shifting fastest in enterprise IT.
-                    </p>
-                    <button
-                      onClick={() => handleNavClick('insights')}
-                      className="text-xs font-black text-[#E11D48] flex items-center gap-1 hover:underline cursor-pointer"
-                    >
-                      <span>Download the forecast</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </button>
-                  </div>
-                </div>
-
-              </div>
-            )}
-
-            {/* 5. FOR INDIVIDUALS DROPDOWN (Screenshot media_1794993831601_87376f31.png) */}
+            {/* 4. FOR LEARNERS DROPDOWN */}
             {activeDropdown === 'individuals' && (
               <div className="max-w-2xl mx-auto grid grid-cols-2 gap-8 text-left">
 
-                {/* Column 1: Individuals */}
+                {/* Column 1: Learning Pathways */}
                 <div className="space-y-4 border-r border-slate-100 pr-6">
-                  <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#E11D48] pb-1 border-b border-slate-100">
-                    <Users className="w-3.5 h-3.5 text-[#E11D48]" />
-                    <span>Individuals</span>
+                  <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#2563EB] pb-2 border-b border-blue-50">
+                    <Users className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <span>Learning Pathways</span>
                   </div>
                   <div className="space-y-3 text-xs font-bold text-[#122443]">
-                    <div onClick={() => handleNavClick('contact')} className="hover:text-[#1E75E8] cursor-pointer py-1">Try for free</div>
-                    <div onClick={() => handleNavClick('contact')} className="hover:text-[#1E75E8] cursor-pointer py-1">Gift AmIzent Tech Pass</div>
+                    <div onClick={() => handleNavClick('learning')} className="hover:text-[#2563EB] cursor-pointer py-1 flex items-center justify-between group">
+                      <span>Working Professionals Track</span>
+                      <ArrowRight className="w-3 h-3 text-[#2563EB] opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </div>
+                    <div onClick={() => handleNavClick('learning')} className="hover:text-[#2563EB] cursor-pointer py-1 flex items-center justify-between group">
+                      <span>College &amp; Graduate Cohorts</span>
+                      <ArrowRight className="w-3 h-3 text-[#2563EB] opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </div>
+                    <div onClick={() => handleNavClick('contact')} className="hover:text-[#2563EB] cursor-pointer py-1 flex items-center justify-between group">
+                      <span>Schedule Seminar / Webinar</span>
+                      <ArrowRight className="w-3 h-3 text-[#2563EB] opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </div>
                   </div>
                 </div>
 
-                {/* Column 2: Plans */}
+                {/* Column 2: What You Get */}
                 <div className="space-y-4">
-                  <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#E11D48] pb-1 border-b border-slate-100">
-                    <Layers className="w-3.5 h-3.5 text-[#E11D48]" />
-                    <span>Plans</span>
+                  <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#2563EB] pb-2 border-b border-blue-50">
+                    <Award className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <span>AmIzent Advantages</span>
                   </div>
-                  <div className="space-y-3 text-xs font-bold text-[#122443]">
-                    <div onClick={() => handleNavClick('services')} className="hover:text-[#1E75E8] cursor-pointer py-1">Core Tech</div>
-                    <div onClick={() => handleNavClick('services')} className="hover:text-[#1E75E8] cursor-pointer py-1">AI+</div>
-                    <div onClick={() => handleNavClick('services')} className="hover:text-[#1E75E8] cursor-pointer py-1">
-                      <div>Cloud+</div>
-                      <div className="text-[10px] text-[#758EA8] font-normal">Multi-cloud courses &amp; hands-on labs</div>
+                  <div className="space-y-2.5 text-xs">
+                    <div className="p-2.5 rounded-xl bg-[#F0F6FE] border border-blue-100/60">
+                      <div className="font-bold text-[#2563EB]">Hands-on Cloud Sandboxes</div>
+                      <div className="text-[11px] text-slate-500 mt-0.5">Real cloud infrastructure labs with no local setup required</div>
                     </div>
-                    <div onClick={() => handleNavClick('services')} className="hover:text-[#1E75E8] cursor-pointer py-1">Security+</div>
-                    <div onClick={() => handleNavClick('services')} className="hover:text-[#1E75E8] cursor-pointer py-1">Data+</div>
-                    <div onClick={() => handleNavClick('services')} className="hover:text-[#1E75E8] cursor-pointer py-1 text-[#1E75E8] font-black">Complete Enterprise Pass</div>
+                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                      <div className="font-bold text-[#0F172A]">Verified Certificate</div>
+                      <div className="text-[11px] text-slate-500 mt-0.5">Shareable digital credentials for LinkedIn and resume</div>
+                    </div>
                   </div>
                 </div>
 
@@ -634,13 +561,13 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </div>
 
-            {/* 3. Learn */}
+            {/* 3. Courses */}
             <div className="border-b border-slate-100 pb-3">
               <div
                 onClick={() => setMobileExpandedSection(mobileExpandedSection === 'learn' ? null : 'learn')}
                 className="flex items-center justify-between text-sm font-black text-[#122443] cursor-pointer py-1"
               >
-                <span>Learn</span>
+                <span>Courses</span>
                 <ChevronDown className={`w-4 h-4 transition-transform ${mobileExpandedSection === 'learn' ? 'rotate-180 text-[#1E75E8]' : 'text-slate-400'}`} />
               </div>
               {mobileExpandedSection === 'learn' && (
@@ -653,25 +580,7 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </div>
 
-            {/* 4. Resources */}
-            <div className="border-b border-slate-100 pb-3">
-              <div
-                onClick={() => setMobileExpandedSection(mobileExpandedSection === 'resources' ? null : 'resources')}
-                className="flex items-center justify-between text-sm font-black text-[#122443] cursor-pointer py-1"
-              >
-                <span>Resources</span>
-                <ChevronDown className={`w-4 h-4 transition-transform ${mobileExpandedSection === 'resources' ? 'rotate-180 text-[#1E75E8]' : 'text-slate-400'}`} />
-              </div>
-              {mobileExpandedSection === 'resources' && (
-                <div className="pl-3 pt-2 space-y-2 text-xs text-[#5A7394]">
-                  <div onClick={() => handleNavClick('insights')} className="py-1 hover:text-[#1E75E8] cursor-pointer font-bold">2026 Tech Forecast Report</div>
-                  <div onClick={() => handleNavClick('insights')} className="py-1 hover:text-[#1E75E8] cursor-pointer font-bold">Case Studies &amp; Tech Guides</div>
-                  <div onClick={() => handleNavClick('contact')} className="py-1 hover:text-[#1E75E8] cursor-pointer font-bold">Events &amp; Webinars</div>
-                </div>
-              )}
-            </div>
-
-            {/* 5. For Individuals */}
+            {/* 4. For Learners */}
             <div className="border-b border-slate-100 pb-3">
               <div
                 onClick={() => handleNavClick('services')}

@@ -1,16 +1,13 @@
 import React from 'react';
 import { NavPage } from '../types';
-import { SectionHeading } from '../components/common/SectionHeading';
 import { ContactForm } from '../components/common/ContactForm';
 import { 
   Mail, 
   MapPin, 
   Phone, 
-  Globe, 
   ShieldCheck, 
   Clock, 
-  Sparkles,
-  MessageSquare
+  CheckCircle2
 } from 'lucide-react';
 
 interface ContactPageProps {
@@ -20,134 +17,85 @@ interface ContactPageProps {
 
 export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate, initialServiceInterest }) => {
   return (
-    <div className="w-full pt-28 pb-20">
+    <div className="w-full pt-28 pb-20 select-none bg-[#EAF1F8] min-h-screen">
       
-      {/* Contact Hero (Primary Background: #EAF1F8) */}
-      <section className="py-16 md:py-24 bg-[#EAF1F8] border-b border-[#C8D7E8]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#DCE7F2] border border-[#C8D7E8] text-xs font-bold text-[#12457F]">
-              <MessageSquare className="w-3.5 h-3.5 text-[#1B58A6]" />
-              <span>Direct Enterprise Engagement</span>
-            </div>
-
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-[#12457F] tracking-tight leading-[1.1]">
-              Let's Start a{' '}
-              <span className="text-[#1B58A6] block mt-1">Conversation.</span>
-            </h1>
-
-            <p className="text-lg md:text-xl text-[#4A607A] leading-relaxed">
-              Whether you are looking to upskill engineering cohorts, architect AI-ready capability, or explore custom corporate learning academies, we are here to assist.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Main Contact Section: Form & Official Inquiries Info (Secondary Background: #DCE7F2) */}
-      <section className="py-24 bg-[#DCE7F2] border-b border-[#C8D7E8]">
+      {/* Main Simplified Contact Section: Clean Form & Contact Info */}
+      <section className="py-8 md:py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start max-w-6xl mx-auto">
             
-            {/* Left: Interactive Contact Form (7 cols) */}
+            {/* Left: Clean Professional Form (7 cols) */}
             <div className="lg:col-span-7">
               <ContactForm initialServiceInterest={initialServiceInterest} />
             </div>
 
-            {/* Right: Client Inquiries & Placeholders (5 cols) */}
+            {/* Right: Clean, Direct Contact Information Card (5 cols) */}
             <div className="lg:col-span-5 space-y-6">
               
-              {/* Engagement Standards Card */}
               <div className="bg-[#F8FBFF] border border-[#C8D7E8] rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
                 <div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#1B58A6] mb-1">
-                    Engagement Protocol
-                  </div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#1B58A6] block mb-1">
+                    Direct Channels
+                  </span>
                   <h3 className="text-xl font-extrabold text-[#12457F]">
-                    What Happens Next?
+                    Reach Our Team
                   </h3>
                 </div>
 
-                <div className="space-y-4">
+                <div className="space-y-4 text-xs text-[#4A607A]">
                   <div className="flex items-start gap-3">
-                    <div className="w-7 h-7 rounded-lg bg-[#EAF1F8] border border-[#C8D7E8] text-[#1B58A6] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
-                      1
+                    <div className="w-8 h-8 rounded-xl bg-[#EAF1F8] border border-[#C8D7E8] text-[#1B58A6] flex items-center justify-center shrink-0">
+                      <Mail className="w-4 h-4" />
                     </div>
                     <div>
-                      <strong className="text-xs text-[#12457F] block">Confidential Review:</strong>
-                      <p className="text-xs text-[#4A607A] leading-relaxed">An enterprise learning architect reviews your stack profile and team objectives.</p>
+                      <span className="font-bold text-[#12457F] block">Inquiries Email</span>
+                      <a href="mailto:inquiries@amizenttech.com" className="text-[#1B58A6] hover:underline font-medium">
+                        inquiries@amizenttech.com
+                      </a>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3">
-                    <div className="w-7 h-7 rounded-lg bg-[#EAF1F8] border border-[#C8D7E8] text-[#1B58A6] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
-                      2
+                    <div className="w-8 h-8 rounded-xl bg-[#EAF1F8] border border-[#C8D7E8] text-[#1B58A6] flex items-center justify-center shrink-0">
+                      <Phone className="w-4 h-4" />
                     </div>
                     <div>
-                      <strong className="text-xs text-[#12457F] block">Curriculum Blueprinting:</strong>
-                      <p className="text-xs text-[#4A607A] leading-relaxed">We outline tailored skill roadmaps, sandboxes, and milestone targets.</p>
+                      <span className="font-bold text-[#12457F] block">Admissions &amp; Sales</span>
+                      <span className="font-medium text-slate-700">+1 (800) AMIZENT / +91 98765 43210</span>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3">
-                    <div className="w-7 h-7 rounded-lg bg-[#EAF1F8] border border-[#C8D7E8] text-[#1B58A6] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
-                      3
+                    <div className="w-8 h-8 rounded-xl bg-[#EAF1F8] border border-[#C8D7E8] text-[#1B58A6] flex items-center justify-center shrink-0">
+                      <Clock className="w-4 h-4" />
                     </div>
                     <div>
-                      <strong className="text-xs text-[#12457F] block">Collaborative Discovery Call:</strong>
-                      <p className="text-xs text-[#4A607A] leading-relaxed">A low-pressure, friendly consultation to confirm fit and alignment.</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-[#C8D7E8]/70 flex items-center gap-2 text-xs font-bold text-[#12457F]">
-                  <ShieldCheck className="w-4 h-4 text-[#1B58A6]" />
-                  <span>Strict NDA and confidential data protection</span>
-                </div>
-              </div>
-
-              {/* Official Verified Channel Information */}
-              <div className="bg-[#F8FBFF] border border-[#C8D7E8] rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
-                <div className="text-xs font-bold uppercase tracking-wider text-[#12457F]">
-                  Official Contact Channels
-                </div>
-
-                <div className="space-y-3.5 text-xs text-[#4A607A]">
-                  <div className="flex items-start gap-3">
-                    <Mail className="w-4 h-4 text-[#1B58A6] shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-bold text-[#12457F] block">Corporate Inquiries Email</span>
-                      <span>inquiries@amizenttech.com</span>
+                      <span className="font-bold text-[#12457F] block">Advisory Hours</span>
+                      <span className="font-medium text-slate-700">Monday – Saturday: 9:00 AM – 7:00 PM IST</span>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3">
-                    <Globe className="w-4 h-4 text-[#1B58A6] shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-bold text-[#12457F] block">Registered Web Domain</span>
-                      <span>AmizentTech.com</span>
+                    <div className="w-8 h-8 rounded-xl bg-[#EAF1F8] border border-[#C8D7E8] text-[#1B58A6] flex items-center justify-center shrink-0">
+                      <MapPin className="w-4 h-4" />
                     </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <MapPin className="w-4 h-4 text-[#1B58A6] shrink-0 mt-0.5" />
                     <div>
-                      <span className="font-bold text-[#12457F] block">Headquarters Office Location</span>
-                      <span>AmIzent Tech Services Corporate Office [Client Address Placeholder]</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <Phone className="w-4 h-4 text-[#1B58A6] shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-bold text-[#12457F] block">Phone / Switchboard</span>
-                      <span>[Client Phone Placeholder - Provided upon initial inquiry]</span>
+                      <span className="font-bold text-[#12457F] block">Office Hubs</span>
+                      <span className="font-medium text-slate-700">Silicon Valley, CA &amp; Pune, India</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="pt-2 text-[11px] text-[#8FAAC8] italic">
-                  Note: Contact details adhere strictly to client confidentiality guidelines.
+                <div className="pt-4 border-t border-[#C8D7E8]/70 space-y-2">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#12457F]">
+                    <ShieldCheck className="w-4 h-4 text-[#1B58A6]" />
+                    <span>Confidentiality &amp; NDA Assured</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#12457F]">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <span>Free 1-on-1 career &amp; curriculum counseling</span>
+                  </div>
                 </div>
               </div>
 

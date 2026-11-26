@@ -1,0 +1,263 @@
+[
+  {
+    "id": "aud_1795675205945_8ygg",
+    "timestamp": "2026-11-26T06:40:05.945Z",
+    "action": "delete",
+    "itemId": "mem_1795675205351_kbu6",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Deleted knowledge item: What is my personal study target note for Friday?"
+  },
+  {
+    "id": "aud_1795675205931_v5nr",
+    "timestamp": "2026-11-26T06:40:05.931Z",
+    "action": "delete",
+    "itemId": "mem_1795675205380_qo4i",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Deleted knowledge item: What is the Calendly consultation duration?"
+  },
+  {
+    "id": "aud_1795675205915_2edg",
+    "timestamp": "2026-11-26T06:40:05.915Z",
+    "action": "delete",
+    "itemId": "mem_1795675205715_4ipw",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Deleted knowledge item: AmiNotes.pdf (Part 1/10)"
+  },
+  {
+    "id": "aud_1795675205898_txnv",
+    "timestamp": "2026-11-26T06:40:05.898Z",
+    "action": "delete",
+    "itemId": "mem_1795675205720_nswq",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Deleted knowledge item: AmiNotes.pdf (Part 2/10)"
+  },
+  {
+    "id": "aud_1795675205879_n0oi",
+    "timestamp": "2026-11-26T06:40:05.879Z",
+    "action": "delete",
+    "itemId": "mem_1795675205722_84e0",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Deleted knowledge item: AmiNotes.pdf (Part 3/10)"
+  },
+  {
+    "id": "aud_1795675205862_9xu7",
+    "timestamp": "2026-11-26T06:40:05.862Z",
+    "action": "delete",
+    "itemId": "mem_1795675205723_1o0i",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Deleted knowledge item: AmiNotes.pdf (Part 4/10)"
+  },
+  {
+    "id": "aud_1795675205847_5gt8",
+    "timestamp": "2026-11-26T06:40:05.847Z",
+    "action": "delete",
+    "itemId": "mem_1795675205724_kxcs",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Deleted knowledge item: AmiNotes.pdf (Part 5/10)"
+  },
+  {
+    "id": "aud_1795675205831_sagz",
+    "timestamp": "2026-11-26T06:40:05.831Z",
+    "action": "delete",
+    "itemId": "mem_1795675205725_5hdq",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Deleted knowledge item: AmiNotes.pdf (Part 6/10)"
+  },
+  {
+    "id": "aud_1795675205814_puy0",
+    "timestamp": "2026-11-26T06:40:05.815Z",
+    "action": "delete",
+    "itemId": "mem_1795675205726_blwo",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Deleted knowledge item: AmiNotes.pdf (Part 7/10)"
+  },
+  {
+    "id": "aud_1795675205798_9lw0",
+    "timestamp": "2026-11-26T06:40:05.798Z",
+    "action": "delete",
+    "itemId": "mem_1795675205730_zrdn",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Deleted knowledge item: AmiNotes.pdf (Part 8/10)"
+  },
+  {
+    "id": "aud_1795675205782_f0lc",
+    "timestamp": "2026-11-26T06:40:05.782Z",
+    "action": "delete",
+    "itemId": "mem_1795675205731_afsg",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Deleted knowledge item: AmiNotes.pdf (Part 9/10)"
+  },
+  {
+    "id": "aud_1795675205772_bwku",
+    "timestamp": "2026-11-26T06:40:05.772Z",
+    "action": "delete",
+    "itemId": "mem_1795675205732_j7ee",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Deleted knowledge item: AmiNotes.pdf (Part 10/10)"
+  },
+  {
+    "id": "aud_1795675205732_yfhj",
+    "timestamp": "2026-11-26T06:40:05.732Z",
+    "action": "create",
+    "itemId": "mem_1795675205732_j7ee",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Stored verified document: AmiNotes.pdf (Part 10/10)"
+  },
+  {
+    "id": "aud_1795675205731_nn0z",
+    "timestamp": "2026-11-26T06:40:05.731Z",
+    "action": "create",
+    "itemId": "mem_1795675205731_afsg",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Stored verified document: AmiNotes.pdf (Part 9/10)"
+  },
+  {
+    "id": "aud_1795675205730_43ia",
+    "timestamp": "2026-11-26T06:40:05.730Z",
+    "action": "create",
+    "itemId": "mem_1795675205730_zrdn",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Stored verified document: AmiNotes.pdf (Part 8/10)"
+  },
+  {
+    "id": "aud_1795675205726_awt9",
+    "timestamp": "2026-11-26T06:40:05.726Z",
+    "action": "create",
+    "itemId": "mem_1795675205726_blwo",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Stored verified document: AmiNotes.pdf (Part 7/10)"
+  },
+  {
+    "id": "aud_1795675205725_i0q3",
+    "timestamp": "2026-11-26T06:40:05.725Z",
+    "action": "create",
+    "itemId": "mem_1795675205725_5hdq",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Stored verified document: AmiNotes.pdf (Part 6/10)"
+  },
+  {
+    "id": "aud_1795675205724_8ch2",
+    "timestamp": "2026-11-26T06:40:05.724Z",
+    "action": "create",
+    "itemId": "mem_1795675205724_kxcs",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Stored verified document: AmiNotes.pdf (Part 5/10)"
+  },
+  {
+    "id": "aud_1795675205723_v869",
+    "timestamp": "2026-11-26T06:40:05.723Z",
+    "action": "create",
+    "itemId": "mem_1795675205723_1o0i",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Stored verified document: AmiNotes.pdf (Part 4/10)"
+  },
+  {
+    "id": "aud_1795675205722_z4rs",
+    "timestamp": "2026-11-26T06:40:05.722Z",
+    "action": "create",
+    "itemId": "mem_1795675205722_84e0",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Stored verified document: AmiNotes.pdf (Part 3/10)"
+  },
+  {
+    "id": "aud_1795675205720_p1tc",
+    "timestamp": "2026-11-26T06:40:05.720Z",
+    "action": "create",
+    "itemId": "mem_1795675205720_nswq",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Stored verified document: AmiNotes.pdf (Part 2/10)"
+  },
+  {
+    "id": "aud_1795675205715_d3fn",
+    "timestamp": "2026-11-26T06:40:05.715Z",
+    "action": "create",
+    "itemId": "mem_1795675205715_4ipw",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Stored verified document: AmiNotes.pdf (Part 1/10)"
+  },
+  {
+    "id": "aud_1795675205382_qp3j",
+    "timestamp": "2026-11-26T06:40:05.382Z",
+    "action": "create",
+    "itemId": "mem_1795675205380_qo4i",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Stored verified correction: What is the Calendly consultation duration?"
+  },
+  {
+    "id": "aud_1795675205353_ryy2",
+    "timestamp": "2026-11-26T06:40:05.353Z",
+    "action": "create",
+    "itemId": "mem_1795675205351_kbu6",
+    "actorUserId": "qa_student_A",
+    "actorRole": "individual_learner",
+    "detail": "Stored user_submitted correction: What is my personal study target note for Friday?"
+  },
+  {
+    "id": "aud_1795675132427_yu0q",
+    "timestamp": "2026-11-26T06:38:52.428Z",
+    "action": "create",
+    "itemId": "mem_1795675132412_svg5",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Stored verified document: AmiNotes.pdf (Part 3/10)"
+  },
+  {
+    "id": "aud_1795675132410_mquf",
+    "timestamp": "2026-11-26T06:38:52.410Z",
+    "action": "create",
+    "itemId": "mem_1795675132408_qblj",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Stored verified document: AmiNotes.pdf (Part 2/10)"
+  },
+  {
+    "id": "aud_1795675132405_c963",
+    "timestamp": "2026-11-26T06:38:52.405Z",
+    "action": "create",
+    "itemId": "mem_1795675132365_w4wt",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Stored verified document: AmiNotes.pdf (Part 1/10)"
+  },
+  {
+    "id": "aud_1795675131247_tbtq",
+    "timestamp": "2026-11-26T06:38:51.247Z",
+    "action": "create",
+    "itemId": "mem_1795675131245_48qt",
+    "actorUserId": "qa_admin",
+    "actorRole": "super_admin",
+    "detail": "Stored verified correction: What is the Calendly consultation duration?"
+  },
+  {
+    "id": "aud_1795675130989_utvi",
+    "timestamp": "2026-11-26T06:38:50.989Z",
+    "action": "create",
+    "itemId": "mem_1795675130985_7tek",
+    "actorUserId": "qa_student_A",
+    "actorRole": "individual_learner",
+    "detail": "Stored user_submitted correction: What is my personal study target note for Friday?"
+  }
+]

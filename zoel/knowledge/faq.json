@@ -1,0 +1,79 @@
+[
+  {
+    "id": "faq_student_course_access",
+    "role": "student",
+    "tags": ["course", "access", "my courses", "explore", "player", "video", "enroll"],
+    "question": "How can I access my course?",
+    "answer": "Open 'My Courses' from the left sidebar (or tap the center book icon on mobile) to view your enrolled courses and launch the Course Player. To discover new programs, open 'Explore Courses', where each course offers 'Demo Video' and 'Know More' curriculum previews."
+  },
+  {
+    "id": "faq_student_assignment_submit",
+    "role": "student",
+    "tags": ["assignment", "submit", "upload", "deliverable", "receipt", "pending", "pdf", "zip"],
+    "question": "How do I submit an assignment?",
+    "answer": "Go to 'Assignments' in the sidebar or mobile bottom bar, select the 'pending' tab, and click 'Submit' on your assignment. Upload a PDF, ZIP, TF, or MD file (max 25MB), click 'Submit Deliverable', and save your generated Receipt ID (e.g., REC-XXXXXX)."
+  },
+  {
+    "id": "faq_student_live_classes",
+    "role": "student",
+    "tags": ["live", "class", "classes", "join", "classroom", "meeting", "webinar"],
+    "question": "Where can I find live classes and how do I join?",
+    "answer": "Open 'Live Classes' from your learner dashboard or check your scheduled events in 'Calendar'. Click 'Join Classroom' on the active or upcoming session card to enter the virtual classroom with mic/camera toggles and Cohort Live Q&A."
+  },
+  {
+    "id": "faq_student_login",
+    "role": "student",
+    "tags": ["login", "sign in", "password", "forgot", "sso", "google", "account", "access"],
+    "question": "I cannot log in. Can you help?",
+    "answer": "On the LMS Login page (#/lms), verify your registered email and password or try Google Single Sign-On (SSO). If you forgot your password, click 'Forgot Password' to receive a reset link. Never share your password or OTP here. If access still fails, use the Login Support modal or email support@amizenttech.com."
+  },
+  {
+    "id": "faq_student_whatsapp",
+    "role": "student",
+    "tags": ["whatsapp", "group", "community", "cohort", "chat", "invite", "link"],
+    "question": "How can I join my course WhatsApp group?",
+    "answer": "AmIzent LMS configures official cohort WhatsApp groups per course: 'AmIzent GenAI & Agents Cohort 2026' (https://chat.whatsapp.com/invite/AmIzentAIAgentsOfficial), 'SAP S/4HANA Clean-Core Global Community' (https://chat.whatsapp.com/invite/AmIzentSAPHanaBTPGroup), and 'Zero-Trust Cloud Architects Guild' (https://chat.whatsapp.com/invite/AmIzentCloudSecurityDevSecOps). If your course does not list an active group link, contact your instructor or raise a ticket in Settings -> Help & Support."
+  },
+  {
+    "id": "faq_student_support_ticket",
+    "role": "student",
+    "tags": ["support", "help", "ticket", "contact", "email", "escalate", "issue", "problem"],
+    "question": "How do I contact human support or raise a ticket?",
+    "answer": "Go to Settings -> 'Help & Support' tab, fill in the Subject, Category, and Description, and submit to generate a Support Ticket (TICK-XXXX). You can also email support@amizenttech.com or helloamizent@gmail.com."
+  },
+  {
+    "id": "faq_admin_upload_course",
+    "role": "admin",
+    "tags": ["admin", "upload", "create", "course", "publish", "module", "chapter", "lesson", "studio"],
+    "question": "How do I upload a new course?",
+    "answer": "In the Super Admin portal, open 'Courses' in the sidebar (or click '+ Add New Course' on the Admin Dashboard) to open the Course Editor. Fill in Title, Descriptions, Category, Instructor, Level, Duration, Pricing, and add Modules/Lessons (video, reading, quiz, or lab with resources), then set status to 'published' and save. Lead Instructors can also use 'Course Studio' (create_course)."
+  },
+  {
+    "id": "faq_admin_manage_students",
+    "role": "admin",
+    "tags": ["admin", "student", "students", "enroll", "unenroll", "csv", "import", "user", "status"],
+    "question": "How can I manage students and enrollments?",
+    "answer": "Super Admins open 'Students' (admin_students) to search learners, toggle active/inactive account status, and manually enroll or unenroll students in courses, or open 'Enrollments' (admin_enrollments) to monitor progress and revoke enrollments. Organization Admins use 'Org Dashboard' for Bulk CSV Import (name,email,department) and Assign Course to Team."
+  },
+  {
+    "id": "faq_admin_add_live_class",
+    "role": "admin",
+    "tags": ["admin", "live", "class", "schedule", "meet", "zoom", "teams", "link"],
+    "question": "How do I add or schedule a live class?",
+    "answer": "Open 'Live Classes' (admin_live_classes) from the Admin sidebar or click 'Schedule Live Class' on the Admin Dashboard. Choose the course, enter Title, Description, Instructor, Platform (Google Meet, Zoom, Microsoft Teams, or Other), Meeting Link URL, Date, Start/End Time, and Student Instructions, then save."
+  },
+  {
+    "id": "faq_admin_whatsapp_groups",
+    "role": "admin",
+    "tags": ["admin", "whatsapp", "group", "invite", "link", "cohort"],
+    "question": "How do I manage course WhatsApp groups?",
+    "answer": "Open 'WhatsApp Groups' (admin_whatsapp_groups) in the Admin sidebar. You can create new cohort WhatsApp links tied to a course, edit invite URLs, toggle active/inactive status, or remove outdated links without exposing student phone numbers."
+  },
+  {
+    "id": "faq_admin_manage_assignments",
+    "role": "admin",
+    "tags": ["admin", "assignment", "assignments", "evaluation", "grade", "feedback", "review"],
+    "question": "How can I manage and evaluate assignments?",
+    "answer": "Lead Instructors access 'Evaluations' (assignments view in the Instructor sidebar) to filter pending, submitted, and graded deliverables, inspect submitted artifacts, and provide scores and feedback. Note that in the Super Admin console, dedicated assignment-creation CRUD is not currently separate from course modules/quizzes; check Instructor Evaluations or Course Editor."
+  }
+]

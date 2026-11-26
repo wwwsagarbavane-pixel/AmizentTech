@@ -15,7 +15,9 @@ import {
   LmsAchievement,
   LmsDiscussion,
   LmsUserProfileData,
-  LmsUserSettingsData
+  LmsUserSettingsData,
+  LmsWhatsAppGroup,
+  LmsAdminActivity
 } from '../types/lmsTypes';
 
 import {
@@ -34,13 +36,15 @@ import {
   INITIAL_ACHIEVEMENTS,
   INITIAL_DISCUSSIONS,
   INITIAL_USER_PROFILE,
-  INITIAL_USER_SETTINGS
+  INITIAL_USER_SETTINGS,
+  INITIAL_WHATSAPP_GROUPS,
+  INITIAL_ADMIN_ACTIVITIES
 } from '../data/mockLmsData';
 
 const STORAGE_KEYS = {
   CURRENT_USER: 'amizent_lms_current_user',
   USERS: 'amizent_lms_users',
-  COURSES: 'amizent_lms_courses',
+  COURSES: 'amizent_lms_courses_v4',
   ENROLLMENTS: 'amizent_lms_enrollments',
   CERTIFICATES: 'amizent_lms_certificates',
   LIVE_CLASSES: 'amizent_lms_live_classes',
@@ -55,7 +59,10 @@ const STORAGE_KEYS = {
   DISCUSSIONS: 'amizent_lms_discussions',
   USER_PROFILE: 'amizent_lms_user_profile',
   USER_SETTINGS: 'amizent_lms_user_settings',
-  THEME: 'amizent_lms_theme'
+  THEME: 'amizent_lms_theme',
+  WHATSAPP_GROUPS: 'amizent_lms_whatsapp_groups',
+  ADMIN_ACTIVITIES: 'amizent_lms_admin_activities',
+  SEMINAR_BOOKINGS: 'amizent_lms_seminar_bookings'
 };
 
 function safeGet<T>(key: string, fallback: T): T {
@@ -118,6 +125,26 @@ export const LmsStorage = {
 
   getCourseById(courseId: string): LmsCourse | undefined {
     return this.getCourses().find(c => c.id === courseId);
+  },
+
+  updateCourse(updatedCourse: LmsCourse): void {
+    const courses = this.getCourses().map(c => c.id === updatedCourse.id ? updatedCourse : c);
+    safeSet(STORAGE_KEYS.COURSES, courses);
+  },
+
+  deleteCourse(courseId: string): void {
+    const courses = this.getCourses().filter(c => c.id !== courseId);
+    safeSet(STORAGE_KEYS.COURSES, courses);
+  },
+
+  toggleCoursePublish(courseId: string): LmsCourse | undefined {
+    const courses = this.getCourses();
+    const course = courses.find(c => c.id === courseId);
+    if (course) {
+      course.status = course.status === 'published' ? 'draft' : 'published';
+      safeSet(STORAGE_KEYS.COURSES, courses);
+    }
+    return course;
   },
 
   // Enrollments
@@ -223,6 +250,16 @@ export const LmsStorage = {
   addLiveClass(newLive: LmsLiveClass): void {
     const lives = this.getLiveClasses();
     lives.unshift(newLive);
+    safeSet(STORAGE_KEYS.LIVE_CLASSES, lives);
+  },
+
+  updateLiveClass(updatedLive: LmsLiveClass): void {
+    const lives = this.getLiveClasses().map(l => l.id === updatedLive.id ? updatedLive : l);
+    safeSet(STORAGE_KEYS.LIVE_CLASSES, lives);
+  },
+
+  deleteLiveClass(liveId: string): void {
+    const lives = this.getLiveClasses().filter(l => l.id !== liveId);
     safeSet(STORAGE_KEYS.LIVE_CLASSES, lives);
   },
 
@@ -390,6 +427,105 @@ export const LmsStorage = {
     };
     settings.supportTickets = [newTicket, ...(settings.supportTickets || [])];
     this.updateUserSettings(settings);
+  },
+
+  // WhatsApp Groups
+  getWhatsAppGroups(): LmsWhatsAppGroup[] {
+    return safeGet<LmsWhatsAppGroup[]>(STORAGE_KEYS.WHATSAPP_GROUPS, INITIAL_WHATSAPP_GROUPS);
+  },
+
+  addWhatsAppGroup(group: LmsWhatsAppGroup): void {
+    const groups = this.getWhatsAppGroups();
+    groups.unshift(group);
+    safeSet(STORAGE_KEYS.WHATSAPP_GROUPS, groups);
+  },
+
+  updateWhatsAppGroup(updatedGroup: LmsWhatsAppGroup): void {
+    const groups = this.getWhatsAppGroups().map(g => g.id === updatedGroup.id ? updatedGroup : g);
+    safeSet(STORAGE_KEYS.WHATSAPP_GROUPS, groups);
+  },
+
+  deleteWhatsAppGroup(groupId: string): void {
+    const groups = this.getWhatsAppGroups().filter(g => g.id !== groupId);
+    safeSet(STORAGE_KEYS.WHATSAPP_GROUPS, groups);
+  },
+
+  getWhatsAppGroupsByCourseId(courseId: string): LmsWhatsAppGroup[] {
+    return this.getWhatsAppGroups().filter(g => g.courseId === courseId && g.status === 'active');
+  },
+
+  // Students & Course Enrollment Management
+  getStudents(): LmsUser[] {
+    return this.getUsers().filter(u => u.role === 'individual_learner' || u.role === 'corporate_learner');
+  },
+
+  updateStudentStatus(userId: string, status: 'active' | 'inactive'): void {
+    const user = this.getUsers().find(u => u.id === userId);
+    if (user) {
+      user.status = status;
+      this.updateUser(user);
+    }
+  },
+
+  unenrollUserFromCourse(userId: string, courseId: string): void {
+    const enrollments = this.getEnrollments().filter(e => !(e.userId === userId && e.courseId === courseId));
+    safeSet(STORAGE_KEYS.ENROLLMENTS, enrollments);
+
+    const user = this.getUsers().find(u => u.id === userId);
+    if (user) {
+      user.enrolledCourseIds = user.enrolledCourseIds.filter(id => id !== courseId);
+      this.updateUser(user);
+    }
+  },
+
+  // Admin Activity Log
+  getAdminActivities(): LmsAdminActivity[] {
+    return safeGet<LmsAdminActivity[]>(STORAGE_KEYS.ADMIN_ACTIVITIES, INITIAL_ADMIN_ACTIVITIES);
+  },
+
+  addAdminActivity(activity: LmsAdminActivity): void {
+    const activities = this.getAdminActivities();
+    activities.unshift(activity);
+    safeSet(STORAGE_KEYS.ADMIN_ACTIVITIES, activities);
+  },
+
+  // Seminar & Webinar Bookings
+  getScheduledSeminars(): any[] {
+    return safeGet<any[]>(STORAGE_KEYS.SEMINAR_BOOKINGS, []);
+  },
+
+  addScheduledSeminar(booking: {
+    courseId: string;
+    courseTitle: string;
+    studentName: string;
+    email: string;
+    phone: string;
+    sessionType: 'webinar' | 'seminar';
+    scheduledSlot: string;
+    customDate?: string;
+    customTime?: string;
+    notes?: string;
+  }): any {
+    const seminars = this.getScheduledSeminars();
+    const newBooking = {
+      ...booking,
+      id: `sem_${Date.now()}`,
+      createdAt: 'Just now',
+      status: 'confirmed'
+    };
+    seminars.unshift(newBooking);
+    safeSet(STORAGE_KEYS.SEMINAR_BOOKINGS, seminars);
+
+    this.addAdminActivity({
+      id: `act_${Date.now()}`,
+      type: 'student_enrolled',
+      title: 'New Seminar / Webinar Scheduled',
+      description: `${newBooking.studentName} scheduled a ${newBooking.sessionType === 'webinar' ? 'Live Webinar' : 'Technical Seminar'} for "${newBooking.courseTitle}" (${newBooking.scheduledSlot}).`,
+      timestamp: 'Just now',
+      adminName: 'Admissions Desk'
+    });
+
+    return newBooking;
   },
 
   // Theme: Always 'light' to strictly match AmIzent blue frosted glass specification

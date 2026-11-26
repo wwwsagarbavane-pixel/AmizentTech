@@ -6,6 +6,7 @@ import { PayrotIntroduction } from '../components/payrot/PayrotIntroduction';
 import { PayrotLargeFeatureBlock } from '../components/payrot/PayrotLargeFeatureBlock';
 import { InteractiveTrainingSection } from '../components/payrot/InteractiveTrainingSection';
 import { PayrotLearningExperience } from '../components/payrot/PayrotLearningExperience';
+import { ZoelLandingSection } from '../components/home/ZoelLandingSection';
 import { CustomerImpactSection } from '../components/payrot/CustomerImpactSection';
 import { PayrotFinalCTAAndFooter } from '../components/payrot/PayrotFinalCTAAndFooter';
 
@@ -36,6 +37,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenLegalModal
 
       {/* SECTION 5: LEARNING EXPERIENCE ("USER FRIENDLY MOBILE & WEB LEARNING" with 3 Tall Phone Panels) */}
       <PayrotLearningExperience onNavigate={onNavigate} />
+
+      {/* SECTION 5.5: ZOEL AI MINIMAL INTERACTIVE PREVIEW */}
+      <ZoelLandingSection onNavigate={onNavigate} />
 
       {/* SECTION 6: CUSTOMER IMPACT ("Workforce readiness in action") */}
       <CustomerImpactSection onNavigate={onNavigate} />

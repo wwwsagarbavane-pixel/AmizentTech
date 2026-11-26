@@ -5,6 +5,7 @@ export type NavPage =
   | 'solutions' 
   | 'industries' 
   | 'learning' 
+  | 'course_curriculum'
   | 'insights' 
   | 'contact'
   | 'lms';
@@ -46,16 +47,16 @@ export interface IndustryItem {
 export interface LearningPath {
   id: string;
   title: string;
-  level: 'Foundational' | 'Intermediate' | 'Enterprise Advanced';
+  level: string;
   category: string;
   description: string;
   technologies: string[];
   durationWeeks: string;
   learningStages: {
-    stage: 'Discover' | 'Learn' | 'Practice' | 'Grow';
+    stage: string;
     details: string;
   }[];
-  skillsAcquired: string[];
+  skillsAcquired?: string[];
 }
 
 export interface InsightArticle {
@@ -71,9 +72,11 @@ export interface InsightArticle {
 
 export interface ContactSubmission {
   fullName: string;
-  workEmail: string;
-  companyName: string;
-  phone?: string;
-  serviceInterest: string;
+  email: string;
+  workEmail?: string;
+  phone: string;
+  courseInterested: string;
+  serviceInterest?: string;
+  companyName?: string;
   message: string;
 }

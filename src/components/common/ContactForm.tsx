@@ -8,13 +8,13 @@ interface ContactFormProps {
   initialServiceInterest?: string;
 }
 
-export const ContactForm: React.FC<ContactFormProps> = ({ initialServiceInterest = 'Technology Upskilling' }) => {
+export const ContactForm: React.FC<ContactFormProps> = ({ initialServiceInterest = 'Autonomous Enterprise AI & Multi-Agent Systems' }) => {
   const [formData, setFormData] = useState<ContactSubmission>({
     fullName: '',
+    email: '',
     workEmail: '',
-    companyName: '',
     phone: '',
-    serviceInterest: initialServiceInterest,
+    courseInterested: initialServiceInterest,
     message: ''
   });
 
@@ -31,20 +31,23 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialServiceInterest
       newErrors.fullName = 'Name must be at least 2 characters';
     }
 
-    if (!formData.workEmail.trim()) {
-      newErrors.workEmail = 'Work email is required';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.workEmail)) {
-      newErrors.workEmail = 'Please provide a valid email address';
+    const emailValue = formData.email || formData.workEmail || '';
+    if (!emailValue.trim()) {
+      newErrors.email = 'Email address is required';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
+      newErrors.email = 'Please provide a valid email address';
     }
 
-    if (!formData.companyName.trim()) {
-      newErrors.companyName = 'Company name is required';
+    if (!formData.phone.trim()) {
+      newErrors.phone = 'Phone number is required';
+    } else if (formData.phone.trim().length < 7) {
+      newErrors.phone = 'Please enter a valid phone number';
     }
 
     if (!formData.message.trim()) {
-      newErrors.message = 'Please share your objectives or requirements';
-    } else if (formData.message.trim().length < 15) {
-      newErrors.message = 'Please provide a bit more detail (min 15 characters)';
+      newErrors.message = 'Please provide a brief message or requirements';
+    } else if (formData.message.trim().length < 10) {
+      newErrors.message = 'Please provide a bit more detail (min 10 characters)';
     }
 
     setErrors(newErrors);
@@ -77,10 +80,10 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialServiceInterest
   const handleReset = () => {
     setFormData({
       fullName: '',
+      email: '',
       workEmail: '',
-      companyName: '',
       phone: '',
-      serviceInterest: 'Technology Upskilling',
+      courseInterested: 'Autonomous Enterprise AI & Multi-Agent Systems',
       message: ''
     });
     setErrors({});
@@ -90,16 +93,16 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialServiceInterest
   if (isSubmitted) {
     return (
       <div className="bg-[#F8FBFF] border border-[#1B58A6] rounded-3xl p-8 sm:p-10 shadow-premium text-center space-y-5 animate-in fade-in duration-300">
-        <div className="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+        <div className="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto shadow-xs">
           <CheckCircle2 className="w-8 h-8" />
         </div>
 
         <h3 className="text-2xl font-extrabold text-[#12457F]">
-          Inquiry Successfully Received
+          Request Successfully Submitted
         </h3>
 
         <p className="text-sm text-[#4A607A] max-w-md mx-auto leading-relaxed">
-          Thank you, <strong className="text-[#12457F]">{formData.fullName}</strong>. An AmIzent enterprise advisor will review your goals for <strong className="text-[#12457F]">{formData.companyName}</strong> and reply via <strong className="text-[#12457F]">{formData.workEmail}</strong> shortly.
+          Thank you, <strong className="text-[#12457F]">{formData.fullName}</strong>. An AmIzent program advisor will contact you regarding <strong className="text-[#12457F]">{formData.courseInterested}</strong> at <strong className="text-[#12457F]">{formData.email}</strong> or <strong className="text-[#12457F]">{formData.phone}</strong> shortly.
         </p>
 
         <div className="pt-4 border-t border-[#C8D7E8]/70 flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -110,7 +113,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialServiceInterest
             className="flex items-center gap-2"
           >
             <RotateCcw className="w-4 h-4" />
-            Send Another Message
+            Submit Another Request
           </Button>
         </div>
       </div>
@@ -120,16 +123,20 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialServiceInterest
   return (
     <form onSubmit={handleSubmit} className="bg-[#F8FBFF] border border-[#C8D7E8] rounded-3xl p-6 sm:p-8 md:p-10 shadow-premium space-y-6">
       <div className="border-b border-[#C8D7E8]/70 pb-4">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EAF1F8] border border-[#C8D7E8] text-[11px] font-bold text-[#1B58A6] mb-2">
+          <Sparkles className="w-3.5 h-3.5 text-[#1B58A6]" />
+          <span>Priority Advisory Response</span>
+        </div>
         <h3 className="text-2xl font-extrabold text-[#12457F]">
-          Start a Conversation
+          Get in Touch
         </h3>
         <p className="text-sm text-[#4A607A] mt-1">
-          Share your team's upskilling goals or enterprise technology needs.
+          Fill out the details below to discuss courses, enterprise seats, or custom training.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        {/* Full Name */}
+      <div className="space-y-4">
+        {/* 1. Full Name */}
         <div className="space-y-1.5">
           <label className="text-xs font-bold text-[#12457F] uppercase tracking-wider block">
             Full Name <span className="text-rose-500">*</span>
@@ -151,132 +158,123 @@ export const ContactForm: React.FC<ContactFormProps> = ({ initialServiceInterest
           )}
         </div>
 
-        {/* Work Email */}
+        {/* 2. Email Address */}
         <div className="space-y-1.5">
           <label className="text-xs font-bold text-[#12457F] uppercase tracking-wider block">
-            Work Email <span className="text-rose-500">*</span>
+            Email Address <span className="text-rose-500">*</span>
           </label>
           <input
             type="email"
-            value={formData.workEmail}
-            onChange={(e) => setFormData({ ...formData, workEmail: e.target.value })}
-            placeholder="e.g. s.jenkins@company.com"
+            value={formData.email}
+            onChange={(e) => setFormData({ ...formData, email: e.target.value, workEmail: e.target.value })}
+            placeholder="e.g. s.jenkins@example.com"
             className={`w-full px-4 py-3 rounded-xl bg-white border text-sm text-[#14181F] focus:outline-none focus:ring-2 focus:ring-[#1B58A6]/30 transition-all ${
-              errors.workEmail ? 'border-rose-400 bg-rose-50/30' : 'border-[#C8D7E8] focus:border-[#1B58A6]'
+              errors.email ? 'border-rose-400 bg-rose-50/30' : 'border-[#C8D7E8] focus:border-[#1B58A6]'
             }`}
           />
-          {errors.workEmail && (
+          {errors.email && (
             <p className="text-xs text-rose-500 flex items-center gap-1 mt-1">
               <AlertCircle className="w-3.5 h-3.5" />
-              {errors.workEmail}
+              {errors.email}
             </p>
           )}
         </div>
 
-        {/* Company Name */}
+        {/* 3. Phone Number */}
         <div className="space-y-1.5">
           <label className="text-xs font-bold text-[#12457F] uppercase tracking-wider block">
-            Company / Organization <span className="text-rose-500">*</span>
-          </label>
-          <input
-            type="text"
-            value={formData.companyName}
-            onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
-            placeholder="e.g. Apex Global Technologies"
-            className={`w-full px-4 py-3 rounded-xl bg-white border text-sm text-[#14181F] focus:outline-none focus:ring-2 focus:ring-[#1B58A6]/30 transition-all ${
-              errors.companyName ? 'border-rose-400 bg-rose-50/30' : 'border-[#C8D7E8] focus:border-[#1B58A6]'
-            }`}
-          />
-          {errors.companyName && (
-            <p className="text-xs text-rose-500 flex items-center gap-1 mt-1">
-              <AlertCircle className="w-3.5 h-3.5" />
-              {errors.companyName}
-            </p>
-          )}
-        </div>
-
-        {/* Phone (Optional) */}
-        <div className="space-y-1.5">
-          <label className="text-xs font-bold text-[#12457F] uppercase tracking-wider block">
-            Phone Number <span className="text-[#8FAAC8] font-normal lowercase">(optional)</span>
+            Phone Number <span className="text-rose-500">*</span>
           </label>
           <input
             type="tel"
             value={formData.phone}
             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-            placeholder="e.g. +1 (555) 000-0000"
-            className="w-full px-4 py-3 rounded-xl bg-white border border-[#C8D7E8] text-sm text-[#14181F] focus:outline-none focus:border-[#1B58A6] focus:ring-2 focus:ring-[#1B58A6]/30 transition-all"
+            placeholder="e.g. +1 (555) 234-5678 / +91 98765 43210"
+            className={`w-full px-4 py-3 rounded-xl bg-white border text-sm text-[#14181F] focus:outline-none focus:ring-2 focus:ring-[#1B58A6]/30 transition-all ${
+              errors.phone ? 'border-rose-400 bg-rose-50/30' : 'border-[#C8D7E8] focus:border-[#1B58A6]'
+            }`}
           />
+          {errors.phone && (
+            <p className="text-xs text-rose-500 flex items-center gap-1 mt-1">
+              <AlertCircle className="w-3.5 h-3.5" />
+              {errors.phone}
+            </p>
+          )}
+        </div>
+
+        {/* 4. Course Interested In */}
+        <div className="space-y-1.5">
+          <label className="text-xs font-bold text-[#12457F] uppercase tracking-wider block">
+            Course Interested In <span className="text-rose-500">*</span>
+          </label>
+          <select
+            value={formData.courseInterested}
+            onChange={(e) => setFormData({ ...formData, courseInterested: e.target.value, serviceInterest: e.target.value })}
+            className="w-full px-4 py-3 rounded-xl bg-white border border-[#C8D7E8] text-sm text-[#14181F] focus:outline-none focus:border-[#1B58A6] focus:ring-2 focus:ring-[#1B58A6]/30 transition-all cursor-pointer font-medium"
+          >
+            <option value="Autonomous Enterprise AI & Multi-Agent Systems">
+              Autonomous Enterprise AI &amp; Multi-Agent Systems
+            </option>
+            <option value="SAP S/4HANA Clean-Core Modernization & BTP">
+              SAP S/4HANA Clean-Core Modernization &amp; BTP
+            </option>
+            <option value="Cloud Security, Zero-Trust Architecture & DevSecOps">
+              Cloud Security, Zero-Trust Architecture &amp; DevSecOps
+            </option>
+            <option value="Advanced Full-Stack Engineering & Cloud Native">
+              Advanced Full-Stack Engineering &amp; Cloud Native
+            </option>
+            <option value="Interactive Video Learning Technologies & Gamification">
+              Interactive Video Learning Technologies &amp; Gamification
+            </option>
+            <option value="Clean ABAP Cloud & Extensibility on SAP BTP">
+              Clean ABAP Cloud &amp; Extensibility on SAP BTP
+            </option>
+            <option value="Corporate / Custom Enterprise Upskilling Cohort">
+              Corporate / Custom Enterprise Upskilling Cohort
+            </option>
+          </select>
+        </div>
+
+        {/* 5. Message */}
+        <div className="space-y-1.5">
+          <label className="text-xs font-bold text-[#12457F] uppercase tracking-wider block">
+            Message <span className="text-rose-500">*</span>
+          </label>
+          <textarea
+            rows={4}
+            value={formData.message}
+            onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+            placeholder="Tell us about your learning goals, current background, timeline, or any specific questions..."
+            className={`w-full px-4 py-3 rounded-xl bg-white border text-sm text-[#14181F] focus:outline-none focus:ring-2 focus:ring-[#1B58A6]/30 transition-all ${
+              errors.message ? 'border-rose-400 bg-rose-50/30' : 'border-[#C8D7E8] focus:border-[#1B58A6]'
+            }`}
+          />
+          {errors.message && (
+            <p className="text-xs text-rose-500 flex items-center gap-1 mt-1">
+              <AlertCircle className="w-3.5 h-3.5" />
+              {errors.message}
+            </p>
+          )}
         </div>
       </div>
 
-      {/* Service Interest */}
-      <div className="space-y-1.5">
-        <label className="text-xs font-bold text-[#12457F] uppercase tracking-wider block">
-          Primary Area of Interest
-        </label>
-        <select
-          value={formData.serviceInterest}
-          onChange={(e) => setFormData({ ...formData, serviceInterest: e.target.value })}
-          className="w-full px-4 py-3 rounded-xl bg-white border border-[#C8D7E8] text-sm text-[#14181F] focus:outline-none focus:border-[#1B58A6] focus:ring-2 focus:ring-[#1B58A6]/30 transition-all cursor-pointer"
-        >
-          <option value="Technology Upskilling">Technology Upskilling</option>
-          <option value="AI & Emerging Technology Learning">AI & Emerging Technology Learning</option>
-          <option value="Corporate Training Programs">Corporate Training Programs</option>
-          <option value="Digital Skills Development">Digital Skills Development</option>
-          <option value="Enterprise Upskilling Solutions">Enterprise Upskilling Solutions</option>
-          <option value="Custom Learning Solutions">Custom Learning Solutions</option>
-          <option value="Technology Advisory & Consulting">Technology Advisory & Consulting</option>
-          <option value="General Exploration">General Exploration</option>
-        </select>
-      </div>
-
-      {/* Message */}
-      <div className="space-y-1.5">
-        <label className="text-xs font-bold text-[#12457F] uppercase tracking-wider block">
-          How can we help your team? <span className="text-rose-500">*</span>
-        </label>
-        <textarea
-          rows={4}
-          value={formData.message}
-          onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-          placeholder="Tell us about your team size, technology priorities, timeline, or current challenges..."
-          className={`w-full px-4 py-3 rounded-xl bg-white border text-sm text-[#14181F] focus:outline-none focus:ring-2 focus:ring-[#1B58A6]/30 transition-all ${
-            errors.message ? 'border-rose-400 bg-rose-50/30' : 'border-[#C8D7E8] focus:border-[#1B58A6]'
-          }`}
-        />
-        {errors.message && (
-          <p className="text-xs text-rose-500 flex items-center gap-1 mt-1">
-            <AlertCircle className="w-3.5 h-3.5" />
-            {errors.message}
-          </p>
-        )}
-      </div>
-
-      {/* Submit Button */}
-      <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="text-xs text-[#4A607A]">
-          Direct confidential delivery to AmIzent Tech Services.
-        </div>
-        <Button
+      {/* 6. Submit Request */}
+      <div className="pt-2">
+        <button
           type="submit"
-          variant="primary"
-          size="lg"
           disabled={isSubmitting}
-          className="w-full sm:w-auto"
+          className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#12457F] to-[#1B58A6] hover:from-[#0B2B50] hover:to-[#12457F] text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] disabled:opacity-50"
         >
           {isSubmitting ? (
-            <span className="flex items-center gap-2">
-              <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-              Transmitting...
-            </span>
+            <span>Submitting Request...</span>
           ) : (
-            <span className="flex items-center gap-2">
+            <>
               <Send className="w-4 h-4" />
-              Submit Inquiry
-            </span>
+              <span>Submit Request</span>
+            </>
           )}
-        </Button>
+        </button>
       </div>
     </form>
   );
