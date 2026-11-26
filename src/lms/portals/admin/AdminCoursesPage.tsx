@@ -102,7 +102,7 @@ export const AdminCoursesPage: React.FC<AdminCoursesPageProps> = ({
           className="px-5 py-3 rounded-full bg-gradient-to-r from-[#2563EB] to-[#3B82F6] hover:from-[#1D4ED8] hover:to-[#2563EB] text-white text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 shrink-0"
         >
           <Plus className="w-4 h-4 stroke-[3]" />
-          <span>+ Add New Course</span>
+          <span>Add New Course</span>
         </button>
       </div>
 

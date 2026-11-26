@@ -520,7 +520,7 @@ export const AdminCourseEditorPage: React.FC<AdminCourseEditorPageProps> = ({
             className="px-4 py-2 rounded-full bg-blue-50 hover:bg-blue-100 text-[#2563EB] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
-            <span>+ Add Module</span>
+            <span>Add Module</span>
           </button>
         </div>
 
@@ -602,7 +602,7 @@ export const AdminCourseEditorPage: React.FC<AdminCourseEditorPageProps> = ({
                     className="text-xs font-bold text-[#2563EB] hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3 h-3" />
-                    <span>+ Add Chapter</span>
+                    <span>Add Chapter</span>
                   </button>
                 </div>
 

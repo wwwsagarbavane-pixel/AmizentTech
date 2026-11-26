@@ -123,7 +123,7 @@ export const AdminWhatsAppGroupsPage: React.FC = () => {
           className="px-5 py-3 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-emerald-600 text-white text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 shrink-0"
         >
           <Plus className="w-4 h-4 stroke-[3]" />
-          <span>+ Add WhatsApp Group</span>
+          <span>Add WhatsApp Group</span>
         </button>
       </div>
 
