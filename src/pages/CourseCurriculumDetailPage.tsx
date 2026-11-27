@@ -366,84 +366,83 @@ export const CourseCurriculumDetailPage: React.FC<CourseCurriculumDetailPageProp
         </div>
 
         {/* ========================================================================= */}
-        {/* SECTION A.2: LIVE COHORT BATCHES & DEMO WEBINAR BANNER (NEW PRD ALIGNMENT) */}
+        {/* SECTION A.2: LIVE COHORT BATCHES & DEMO WEBINAR BANNER                    */}
         {/* ========================================================================= */}
         <div className="space-y-4">
-          {/* 1. Free Demo Webinar Banner */}
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-900 via-indigo-950 to-slate-900 p-6 sm:p-7 text-white shadow-xl border border-blue-500/20">
-            <div className="absolute top-0 right-0 -mt-10 -mr-10 w-48 h-48 bg-blue-500/20 rounded-full blur-3xl pointer-events-none" />
-            <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-blue-500/30 text-blue-200 border border-blue-400/30 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5">
-                    <Video className="w-3 h-3 text-blue-300" />
-                    <span>Free Live Demo Webinar</span>
-                  </span>
-                  <span className="text-[11px] text-amber-300 font-bold">
-                    • Saturday 6:00 PM - 7:30 PM IST
-                  </span>
-                </div>
-                <h3 className="text-base sm:text-lg font-black tracking-tight text-white">
-                  Join Free Masterclass: Live Lab Architecture &amp; System Walkthrough
-                </h3>
-                <p className="text-xs text-slate-300 font-normal max-w-2xl">
-                  Get a first-hand look at the live mentor lab setup, curriculum milestones, and industry interview preparation. Live Q&amp;A included.
-                </p>
+          {/* 1. Free Demo Webinar Banner (Pure AmIzent Light Frosted Dashboard Style) */}
+          <div className="rounded-2xl sm:rounded-3xl bg-[#EBF4FF] border border-[#BFDBFE]/80 p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-white text-[#2B62EE] text-[10px] font-bold shadow-2xs flex items-center gap-1.5">
+                  <Video className="w-3 h-3 text-[#2B62EE]" />
+                  <span>Free Demo Masterclass</span>
+                </span>
+                <span className="text-[11px] text-[#2B62EE] font-bold">
+                  • Saturday 6:00 PM IST
+                </span>
               </div>
+              <h3 className="text-base sm:text-lg font-black text-[#0B1B2B] tracking-tight">
+                Live Lab Architecture &amp; System Walkthrough
+              </h3>
+              <p className="text-xs text-[#758EA8] font-medium max-w-2xl">
+                Experience the live mentor sandbox, curriculum milestones, and hands-on evaluations. Interactive Q&amp;A included.
+              </p>
+            </div>
 
-              <div className="shrink-0 flex items-center gap-3">
-                {webinarReserved ? (
-                  <div className="px-5 py-2.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                    <span>Seat Confirmed • Calendar Link Sent</span>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setWebinarReserved(true);
-                      LmsStorage.addScheduledSeminar({
-                        courseId: course.id,
-                        courseTitle: course.title,
-                        studentName: LmsStorage.getCurrentUser()?.name || 'Guest Learner',
-                        email: LmsStorage.getCurrentUser()?.email || 'learner@amizent.com',
-                        phone: '+91 98765 43210',
-                        sessionType: 'webinar',
-                        scheduledSlot: 'Upcoming Saturday 6:00 PM IST'
-                      });
-                    }}
-                    className="px-6 py-3 rounded-full bg-blue-500 hover:bg-blue-400 text-white font-bold text-xs sm:text-sm shadow-lg shadow-blue-500/30 transition-all cursor-pointer flex items-center gap-2 active:scale-98"
-                  >
-                    <Calendar className="w-4 h-4" />
-                    <span>Reserve Free Seat (1-Click)</span>
-                  </button>
-                )}
-              </div>
+            <div className="shrink-0 flex items-center gap-2">
+              {webinarReserved ? (
+                <div className="px-4 py-2 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  <span>Seat Reserved • Calendar Link Sent</span>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setWebinarReserved(true);
+                    LmsStorage.addScheduledSeminar({
+                      courseId: course.id,
+                      courseTitle: course.title,
+                      studentName: LmsStorage.getCurrentUser()?.name || 'Guest Learner',
+                      email: LmsStorage.getCurrentUser()?.email || 'learner@amizent.com',
+                      phone: '+91 98765 43210',
+                      sessionType: 'webinar',
+                      scheduledSlot: 'Upcoming Saturday 6:00 PM IST'
+                    });
+                  }}
+                  className="px-5 py-2.5 rounded-full bg-[#0B1B2B] hover:bg-black text-white text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+                >
+                  <Calendar className="w-3.5 h-3.5 text-sky-400" />
+                  <span>Reserve Free Seat (1-Click)</span>
+                </button>
+              )}
             </div>
           </div>
 
           {/* 2. Live Cohort Batches Card */}
-          <div className="bg-white rounded-[32px] sm:rounded-[36px] border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+          <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-100 p-6 sm:p-7 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
-                <span className="text-[10px] font-black uppercase text-[#2563EB] tracking-wider block">
-                  Interactive Cohorts
-                </span>
-                <h3 className="text-lg sm:text-xl font-black text-[#0F172A] tracking-tight mt-0.5">
-                  Upcoming Live Batches &amp; Seats Status
-                </h3>
-                <p className="text-xs text-slate-500 font-medium mt-0.5">
-                  Small batch sizes (max 30 seats) with dedicated doubt clearing and mock interviews.
+                <div className="flex items-center gap-2">
+                  <h3 className="text-base sm:text-lg font-black text-[#0B1B2B] tracking-tight">
+                    Upcoming Live Batches &amp; Seats Status
+                  </h3>
+                  <span className="px-2 py-0.5 rounded-full bg-[#EBF4FF] text-[#2B62EE] text-[10px] font-bold">
+                    Small Cohorts
+                  </span>
+                </div>
+                <p className="text-xs text-[#758EA8] font-medium mt-0.5">
+                  Interactive weekend sessions, live doubt clearing, and mentor evaluation.
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-600 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-200/60 self-start sm:self-auto">
-                <Users className="w-3.5 h-3.5 text-[#2563EB]" />
-                <span>Next Cohort Starts March 2026</span>
+              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600 bg-[#F8FAFC] px-3 py-1 rounded-full border border-slate-200/60 self-start sm:self-auto">
+                <Users className="w-3.5 h-3.5 text-[#2B62EE]" />
+                <span>Next Cohort: March 2026</span>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {courseBatches.map(batch => {
                 const seatsLeft = Math.max(1, batch.totalSeats - batch.occupiedSeats);
                 const percentFull = Math.round((batch.occupiedSeats / batch.totalSeats) * 100);
@@ -451,17 +450,17 @@ export const CourseCurriculumDetailPage: React.FC<CourseCurriculumDetailPageProp
                 return (
                   <div
                     key={batch.id}
-                    className="p-5 rounded-2xl border border-slate-200/80 bg-[#F9FBFE] hover:bg-white hover:border-blue-300 transition-all duration-200 shadow-2xs space-y-4 flex flex-col justify-between"
+                    className="p-4 sm:p-5 rounded-2xl border border-slate-100 bg-[#F8FAFC] hover:bg-white hover:border-slate-200 transition-all shadow-2xs space-y-3.5 flex flex-col justify-between"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-bold text-sm text-[#0F172A]">
+                        <span className="font-bold text-sm text-[#0B1B2B]">
                           {batch.batchName}
                         </span>
-                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                           batch.status === 'filling_fast'
-                            ? 'bg-amber-100 text-amber-800 border border-amber-200/80'
-                            : 'bg-emerald-100 text-emerald-800 border border-emerald-200/80'
+                            ? 'bg-amber-50 text-amber-700'
+                            : 'bg-emerald-50 text-emerald-700'
                         }`}>
                           {seatsLeft} Seats Left
                         </span>
@@ -469,11 +468,11 @@ export const CourseCurriculumDetailPage: React.FC<CourseCurriculumDetailPageProp
 
                       <div className="space-y-1 text-xs text-slate-600">
                         <div className="flex items-center gap-2 font-medium">
-                          <Calendar className="w-3.5 h-3.5 text-[#2563EB]" />
+                          <Calendar className="w-3.5 h-3.5 text-[#2B62EE]" />
                           <span>Starts: <strong className="text-slate-800">{batch.startDate}</strong></span>
                         </div>
                         <div className="flex items-center gap-2 font-medium">
-                          <Clock className="w-3.5 h-3.5 text-[#2563EB]" />
+                          <Clock className="w-3.5 h-3.5 text-[#2B62EE]" />
                           <span>Timing: <strong className="text-slate-800">{batch.schedulePattern}</strong></span>
                         </div>
                       </div>
@@ -484,10 +483,10 @@ export const CourseCurriculumDetailPage: React.FC<CourseCurriculumDetailPageProp
                           <span>Cohort Fill Status:</span>
                           <span>{batch.occupiedSeats} / {batch.totalSeats} seats filled ({percentFull}%)</span>
                         </div>
-                        <div className="w-full h-2 rounded-full bg-slate-200/80 overflow-hidden">
+                        <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
                           <div
                             className={`h-full rounded-full transition-all duration-500 ${
-                              percentFull > 80 ? 'bg-amber-500' : 'bg-[#2563EB]'
+                              percentFull > 80 ? 'bg-amber-500' : 'bg-[#2B62EE]'
                             }`}
                             style={{ width: `${percentFull}%` }}
                           />
@@ -498,7 +497,7 @@ export const CourseCurriculumDetailPage: React.FC<CourseCurriculumDetailPageProp
                     <button
                       type="button"
                       onClick={() => handleEnrollClick(batch.id)}
-                      className="w-full py-2.5 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-[#2563EB] text-[#2563EB] font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-2xs"
+                      className="w-full py-2 rounded-full bg-[#0B1B2B] hover:bg-black text-white font-bold text-xs shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-95"
                     >
                       <span>Lock Seat in this Batch</span>
                       <ArrowRight className="w-3.5 h-3.5" />

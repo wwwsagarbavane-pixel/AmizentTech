@@ -3,20 +3,18 @@ import {
   CreditCard, 
   RotateCcw, 
   Search, 
-  Filter, 
   Download, 
   CheckCircle2, 
-  XCircle, 
-  AlertCircle, 
   Mail, 
-  FileText, 
-  TrendingUp, 
   Receipt, 
-  Calendar, 
   Users, 
-  ShieldCheck,
-  Check,
-  X
+  Check, 
+  X,
+  Clock,
+  ArrowUpRight,
+  TrendingUp,
+  FileCheck2,
+  ChevronRight
 } from 'lucide-react';
 import { LmsStorage } from '../../storage/lmsStorage';
 import { LmsOrder, LmsInvoice, LmsRefundRequest } from '../../types/lmsTypes';
@@ -132,14 +130,14 @@ export const AdminOrdersPage: React.FC<AdminOrdersPageProps> = ({
     setRefundRequests(LmsStorage.getRefundRequests());
     setOrders(LmsStorage.getOrders());
     setInvoices(LmsStorage.getInvoices());
-    showNotification('Refund APPROVED! Credit Note generated and learner notified.');
+    showNotification('Refund APPROVED! Credit Note issued.');
   };
 
   // Reject Refund
   const handleRejectRefund = (refundId: string) => {
     LmsStorage.rejectRefund(refundId, 'Does not satisfy policy criteria');
     setRefundRequests(LmsStorage.getRefundRequests());
-    showNotification('Refund request DECLINED per policy terms.');
+    showNotification('Refund request declined per policy terms.');
   };
 
   return (
@@ -147,194 +145,188 @@ export const AdminOrdersPage: React.FC<AdminOrdersPageProps> = ({
       
       {/* Toast Notification Banner */}
       {notification && (
-        <div className="fixed top-5 right-5 z-50 p-4 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-2xl flex items-center gap-2.5 animate-in slide-in-from-top duration-200 border border-slate-700">
+        <div className="fixed top-5 right-5 z-50 px-4 py-3 rounded-2xl bg-[#0B1B2B] text-white text-xs font-bold shadow-xl flex items-center gap-2.5 animate-in slide-in-from-top duration-200 border border-slate-700">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           <span>{notification}</span>
         </div>
       )}
 
-      {/* Top Banner Header */}
-      <div className="relative overflow-hidden rounded-[36px] bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#1E3A8A] p-7 sm:p-8 text-white border border-slate-800 shadow-xl">
-        <div className="max-w-2xl space-y-2">
+      {/* 1. Header (Compact, Sleek & Modern - matching Admin Dashboard) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
+        <div>
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-[10px] font-black uppercase tracking-wider border border-blue-400/30">
-              Financial Administration &amp; Settlements
+            <h1 className="text-xl sm:text-2xl font-black text-[#0B1B2B] tracking-tight">
+              Orders &amp; Financial Governance
+            </h1>
+            <span className="px-2.5 py-0.5 rounded-full bg-[#EBF4FF] text-[#2B62EE] text-[10px] font-bold">
+              Audited
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
-            Orders, Invoicing &amp; Refund Management
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-300 font-normal leading-relaxed">
-            Real-time audit log of student enrollments, sequential GST tax invoices, gateway settlements (Razorpay &amp; Stripe), and 7-day money-back policy queue.
+          <p className="text-xs text-[#758EA8] font-medium mt-0.5">
+            Student course enrollments, automated GST invoicing, gateway settlements, and refund approvals.
           </p>
         </div>
-      </div>
 
-      {/* 4 Financial Metrics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        
-        <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="text-[10px] font-bold uppercase tracking-wider">Gross Revenue (INR)</span>
-            <TrendingUp className="w-4 h-4 text-[#2563EB]" />
-          </div>
-          <div className="text-xl sm:text-2xl font-black text-slate-900">
-            ₹{metrics.totalINR.toLocaleString()}
-          </div>
-          <span className="text-[11px] text-emerald-600 font-semibold block">
-            18% GST tax calculated
-          </span>
-        </div>
-
-        <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="text-[10px] font-bold uppercase tracking-wider">International (USD)</span>
-            <CreditCard className="w-4 h-4 text-[#2563EB]" />
-          </div>
-          <div className="text-xl sm:text-2xl font-black text-slate-900">
-            ${metrics.totalUSD.toLocaleString()}
-          </div>
-          <span className="text-[11px] text-slate-500 font-semibold block">
-            Settled via Stripe
-          </span>
-        </div>
-
-        <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="text-[10px] font-bold uppercase tracking-wider">Paid Enrollments</span>
-            <Users className="w-4 h-4 text-emerald-600" />
-          </div>
-          <div className="text-xl sm:text-2xl font-black text-emerald-600">
-            {metrics.paidCount} Students
-          </div>
-          <span className="text-[11px] text-slate-500 font-semibold block">
-            {metrics.pendingOrders} pending checkout
-          </span>
-        </div>
-
-        <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-slate-400">
-            <span className="text-[10px] font-bold uppercase tracking-wider">Refunds Queue</span>
-            <RotateCcw className="w-4 h-4 text-amber-600" />
-          </div>
-          <div className="text-xl sm:text-2xl font-black text-amber-600">
-            {metrics.pendingRefunds} Pending
-          </div>
-          <span className="text-[11px] text-slate-500 font-semibold block">
-            7-Day Policy Evaluation
-          </span>
-        </div>
-
-      </div>
-
-      {/* Main View Tabs Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-3">
+        {/* Action Button: Black capsule */}
         <div className="flex items-center gap-2">
           <button
             type="button"
+            onClick={handleExportCSV}
+            className="px-4 py-2 rounded-full bg-[#0B1B2B] hover:bg-black text-white text-xs font-bold shadow-xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+          >
+            <Download className="w-3.5 h-3.5 text-sky-400" />
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 2. 4 KPI Summary Cards (Pure AmIzent Dashboard Style) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        
+        {/* Gross Revenue INR */}
+        <div className="p-5 rounded-2xl bg-white border border-slate-100 shadow-xs hover:shadow-md transition-all">
+          <div className="flex items-center justify-between text-slate-400 mb-1.5">
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Domestic Revenue</span>
+            <TrendingUp className="w-4 h-4 text-[#2B62EE]" />
+          </div>
+          <div className="text-2xl sm:text-3xl font-black text-[#0B1B2B] tracking-tight font-mono">
+            ₹{metrics.totalINR.toLocaleString()}
+          </div>
+          <div className="text-[11px] text-emerald-600 font-bold mt-1">
+            Includes 18% GST • Razorpay
+          </div>
+        </div>
+
+        {/* International USD */}
+        <div className="p-5 rounded-2xl bg-white border border-slate-100 shadow-xs hover:shadow-md transition-all">
+          <div className="flex items-center justify-between text-slate-400 mb-1.5">
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Global Revenue</span>
+            <CreditCard className="w-4 h-4 text-[#2B62EE]" />
+          </div>
+          <div className="text-2xl sm:text-3xl font-black text-[#0B1B2B] tracking-tight font-mono">
+            ${metrics.totalUSD.toLocaleString()}
+          </div>
+          <div className="text-[11px] text-slate-500 font-medium mt-1">
+            Settled via Stripe
+          </div>
+        </div>
+
+        {/* Paid Students */}
+        <div className="p-5 rounded-2xl bg-white border border-slate-100 shadow-xs hover:shadow-md transition-all">
+          <div className="flex items-center justify-between text-slate-400 mb-1.5">
+            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600">Paid Enrollments</span>
+            <Users className="w-4 h-4 text-emerald-500" />
+          </div>
+          <div className="text-2xl sm:text-3xl font-black text-emerald-600 tracking-tight font-mono">
+            {metrics.paidCount}
+          </div>
+          <div className="text-[11px] text-slate-500 font-medium mt-1">
+            {metrics.pendingOrders} pending settlements
+          </div>
+        </div>
+
+        {/* Refund Queue */}
+        <div className="p-5 rounded-2xl bg-white border border-slate-100 shadow-xs hover:shadow-md transition-all">
+          <div className="flex items-center justify-between text-slate-400 mb-1.5">
+            <span className="text-[10px] font-black uppercase tracking-wider text-amber-600">Refund Requests</span>
+            <RotateCcw className="w-4 h-4 text-amber-500" />
+          </div>
+          <div className="text-2xl sm:text-3xl font-black text-amber-600 tracking-tight font-mono">
+            {metrics.pendingRefunds}
+          </div>
+          <div className="text-[11px] text-slate-500 font-medium mt-1">
+            7-Day policy check
+          </div>
+        </div>
+
+      </div>
+
+      {/* 3. Filter & Tab Capsule Switcher */}
+      <div className="bg-white p-3 sm:p-4 rounded-2xl border border-slate-100 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        
+        {/* Navigation Capsule Pills */}
+        <div className="flex items-center gap-1.5 p-1 rounded-full bg-[#F1F5F9] text-xs font-bold shrink-0">
+          <button
+            type="button"
             onClick={() => setActiveTab('orders')}
-            className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+            className={`px-4 py-1.5 rounded-full transition-all cursor-pointer ${
               activeTab === 'orders'
-                ? 'bg-[#2563EB] text-white shadow-md shadow-blue-500/20'
-                : 'bg-white border border-slate-200 text-slate-600 hover:text-[#2563EB]'
+                ? 'bg-[#0B1B2B] text-white shadow-xs'
+                : 'text-slate-600 hover:text-[#0B1B2B]'
             }`}
           >
-            <Receipt className="w-3.5 h-3.5" />
-            <span>Orders &amp; Tax Invoices ({orders.length})</span>
+            All Orders ({orders.length})
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('refunds')}
-            className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+            className={`px-4 py-1.5 rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'refunds'
-                ? 'bg-[#2563EB] text-white shadow-md shadow-blue-500/20'
-                : 'bg-white border border-slate-200 text-slate-600 hover:text-[#2563EB]'
+                ? 'bg-[#0B1B2B] text-white shadow-xs'
+                : 'text-slate-600 hover:text-[#0B1B2B]'
             }`}
           >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Refund Approval Queue ({metrics.pendingRefunds})</span>
+            <span>Refund Queue</span>
+            {metrics.pendingRefunds > 0 && (
+              <span className="w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center">
+                {metrics.pendingRefunds}
+              </span>
+            )}
           </button>
         </div>
 
-        {activeTab === 'orders' && (
-          <button
-            type="button"
-            onClick={handleExportCSV}
-            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 self-start sm:self-auto shadow-xs"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Export Report (CSV)</span>
-          </button>
-        )}
-      </div>
+        {/* Search & Select Filters */}
+        <div className="flex items-center gap-2 flex-1 max-w-md ml-auto">
+          <div className="relative flex-1">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              placeholder="Search by student, order ID, course..."
+              className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 bg-[#F8FAFC] text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:border-[#2B62EE] outline-none"
+            />
+          </div>
 
-      {/* Search and Filters Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            placeholder={activeTab === 'orders' ? 'Search by Order ID, Course, Invoice Number...' : 'Search by Student Name, Email, Course...'}
-            className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#2563EB]"
-          />
-        </div>
-
-        {activeTab === 'orders' && (
-          <div className="flex items-center gap-2 shrink-0">
-            {/* Status Filter */}
+          {activeTab === 'orders' && (
             <select
               value={statusFilter}
               onChange={e => setStatusFilter(e.target.value as any)}
-              className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 bg-white"
+              className="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-[#F8FAFC] text-xs font-bold text-slate-700 outline-none cursor-pointer"
             >
-              <option value="ALL">All Statuses</option>
-              <option value="PAID">PAID</option>
-              <option value="PENDING">PENDING</option>
-              <option value="REFUNDED">REFUNDED</option>
+              <option value="ALL">Status: All</option>
+              <option value="PAID">Paid</option>
+              <option value="PENDING">Pending</option>
+              <option value="REFUNDED">Refunded</option>
             </select>
+          )}
+        </div>
 
-            {/* Gateway Filter */}
-            <select
-              value={gatewayFilter}
-              onChange={e => setGatewayFilter(e.target.value as any)}
-              className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 bg-white"
-            >
-              <option value="ALL">All Gateways</option>
-              <option value="RAZORPAY">Razorpay (India)</option>
-              <option value="STRIPE">Stripe (USD)</option>
-            </select>
-          </div>
-        )}
       </div>
 
-      {/* Surface Content */}
+      {/* 4. Table Surface */}
       {activeTab === 'orders' ? (
-        /* ========================================================================= */
-        /* ORDERS & INVOICES VIEW                                                    */
-        /* ========================================================================= */
-        <div className="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-xs">
+        <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-100 shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#F8FAFD] border-b border-slate-200/80 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
+              <thead className="bg-[#F8FAFC] border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-wider">
                 <tr>
-                  <th className="p-4">Order ID</th>
-                  <th className="p-4">Course &amp; Cohort</th>
-                  <th className="p-4">Gateway</th>
-                  <th className="p-4">Date</th>
-                  <th className="p-4">Amount</th>
-                  <th className="p-4">Invoice #</th>
-                  <th className="p-4">Status</th>
-                  <th className="p-4 text-right">Actions</th>
+                  <th className="py-4 px-5">Order ID</th>
+                  <th className="py-4 px-5">Course &amp; Cohort</th>
+                  <th className="py-4 px-4">Gateway</th>
+                  <th className="py-4 px-4">Date</th>
+                  <th className="py-4 px-4">Amount</th>
+                  <th className="py-4 px-4">Invoice #</th>
+                  <th className="py-4 px-4">Status</th>
+                  <th className="py-4 px-5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-medium">
                 {filteredOrders.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="p-8 text-center text-slate-400">
-                      No orders match the current filter criteria.
+                    <td colSpan={8} className="py-12 text-center text-slate-400 font-medium">
+                      No orders found matching the filter criteria.
                     </td>
                   </tr>
                 ) : (
@@ -343,49 +335,47 @@ export const AdminOrdersPage: React.FC<AdminOrdersPageProps> = ({
 
                     return (
                       <tr key={order.id} className="hover:bg-slate-50/70 transition-colors">
-                        <td className="p-4 font-mono font-bold text-slate-900">
+                        <td className="py-4 px-5 font-mono font-bold text-slate-900">
                           {order.id}
                         </td>
-                        <td className="p-4">
-                          <strong className="text-slate-900 block font-bold">
-                            {order.courseTitle}
-                          </strong>
-                          <span className="text-[10px] text-slate-500">
+                        <td className="py-4 px-5">
+                          <p className="font-bold text-slate-900">{order.courseTitle}</p>
+                          <p className="text-[11px] text-slate-400 mt-0.5">
                             {order.batchName || 'Self-Paced Track'}
-                          </span>
+                          </p>
                         </td>
-                        <td className="p-4">
-                          <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">
+                        <td className="py-4 px-4">
+                          <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[10px]">
                             {order.gateway}
                           </span>
                         </td>
-                        <td className="p-4 text-slate-500 text-[11px]">
+                        <td className="py-4 px-4 text-slate-500 text-[11px]">
                           {order.createdAt ? new Date(order.createdAt).toLocaleDateString() : 'Recent'}
                         </td>
-                        <td className="p-4 font-bold text-slate-900">
+                        <td className="py-4 px-4 font-bold text-slate-900 font-mono">
                           {order.currency === 'INR' ? '₹' : '$'}{order.amount.toLocaleString()}
                         </td>
-                        <td className="p-4 font-mono font-bold text-[#2563EB]">
+                        <td className="py-4 px-4 font-mono font-bold text-[#2B62EE]">
                           {order.invoiceNumber || inv?.invoiceNumber || '-'}
                         </td>
-                        <td className="p-4">
-                          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                        <td className="py-4 px-4">
+                          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                             order.status === 'PAID'
-                              ? 'bg-emerald-100 text-emerald-800'
+                              ? 'bg-emerald-50 text-emerald-700'
                               : order.status === 'REFUNDED'
-                              ? 'bg-slate-200 text-slate-700'
-                              : 'bg-amber-100 text-amber-800'
+                              ? 'bg-slate-100 text-slate-600'
+                              : 'bg-amber-50 text-amber-700'
                           }`}>
                             {order.status}
                           </span>
                         </td>
-                        <td className="p-4 text-right">
+                        <td className="py-4 px-5 text-right">
                           <button
                             type="button"
                             onClick={() => handleResendInvoice(order)}
-                            className="px-3 py-1 rounded-lg border border-slate-200 hover:border-[#2563EB] text-slate-700 hover:text-[#2563EB] text-[11px] font-bold transition-colors cursor-pointer flex items-center gap-1.5 ml-auto"
+                            className="px-3 py-1 rounded-full border border-slate-200 hover:border-[#2B62EE] text-slate-700 hover:text-[#2B62EE] text-[11px] font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 active:scale-95"
                           >
-                            <Mail className="w-3 h-3" />
+                            <Mail className="w-3 h-3 text-[#2B62EE]" />
                             <span>Resend Invoice</span>
                           </button>
                         </td>
@@ -398,102 +388,91 @@ export const AdminOrdersPage: React.FC<AdminOrdersPageProps> = ({
           </div>
         </div>
       ) : (
-        /* ========================================================================= */
-        /* REFUND APPROVAL QUEUE VIEW                                                */
-        /* ========================================================================= */
-        <div className="space-y-4">
+        /* Refund Approval Queue */
+        <div className="space-y-3">
           {filteredRefunds.length === 0 ? (
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center text-slate-400 text-xs">
-              No refund requests in queue. All accounts in good standing.
+            <div className="p-12 text-center text-slate-400 font-medium bg-white rounded-2xl border border-slate-100">
+              No pending refunds in queue. All learner accounts are in good standing.
             </div>
           ) : (
             filteredRefunds.map(ref => {
               const isPending = ref.status === 'PENDING';
-              const isApproved = ref.status === 'APPROVED';
 
               return (
                 <div
                   key={ref.id}
-                  className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-4"
+                  className="bg-white rounded-2xl sm:rounded-3xl border border-slate-100 p-5 sm:p-6 shadow-xs space-y-4"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-slate-500">{ref.id}</span>
-                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${
-                          ref.status === 'PENDING'
-                            ? 'bg-amber-100 text-amber-800'
-                            : ref.status === 'APPROVED'
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-rose-100 text-rose-800'
-                        }`}>
-                          {ref.status}
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-mono text-xs font-bold text-slate-400">{ref.id}</span>
+                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                        ref.status === 'PENDING'
+                          ? 'bg-amber-50 text-amber-700'
+                          : ref.status === 'APPROVED'
+                          ? 'bg-emerald-50 text-emerald-700'
+                          : 'bg-rose-50 text-rose-700'
+                      }`}>
+                        {ref.status}
+                      </span>
+                      {ref.creditNoteNumber && (
+                        <span className="px-2 py-0.5 rounded-full bg-[#EBF4FF] text-[#2B62EE] text-[10px] font-mono font-bold">
+                          Credit Note: {ref.creditNoteNumber}
                         </span>
-                        {ref.creditNoteNumber && (
-                          <span className="px-2 py-0.5 rounded-full bg-blue-100 text-[#2563EB] text-[10px] font-mono font-bold">
-                            Credit Note: {ref.creditNoteNumber}
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="text-base font-bold text-slate-900 mt-1">
-                        {ref.courseTitle}
-                      </h3>
+                      )}
                     </div>
 
                     <div className="text-right">
-                      <div className="text-lg font-black text-rose-600">
+                      <span className="text-base sm:text-lg font-black text-rose-600 font-mono">
                         {ref.currency === 'INR' ? '₹' : '$'}{ref.amount.toLocaleString()}
-                      </div>
-                      <span className="text-[10px] text-slate-400">Order Ref: {ref.orderId}</span>
+                      </span>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                    {/* Student Info */}
-                    <div className="p-3.5 rounded-2xl bg-[#F8FAFD] space-y-1">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Student</span>
-                      <div className="font-bold text-slate-800">{ref.studentName}</div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div className="p-3.5 rounded-xl bg-[#F8FAFC]">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Student Details</span>
+                      <div className="font-bold text-slate-900">{ref.studentName}</div>
                       <div className="text-slate-500 text-[11px]">{ref.studentEmail}</div>
+                      <div className="text-[11px] text-slate-400 mt-1 font-mono">Order: {ref.orderId}</div>
                     </div>
 
-                    {/* Reason Stated */}
-                    <div className="p-3.5 rounded-2xl bg-[#F8FAFD] space-y-1">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Reason</span>
-                      <p className="text-slate-700 italic text-[11px]">"{ref.reason}"</p>
+                    <div className="p-3.5 rounded-xl bg-[#F8FAFC]">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Course &amp; Reason</span>
+                      <div className="font-bold text-slate-900 mb-1">{ref.courseTitle}</div>
+                      <p className="text-slate-600 italic text-[11px]">"{ref.reason}"</p>
                     </div>
 
-                    {/* Automated Eligibility Policy Check */}
-                    <div className={`p-3.5 rounded-2xl border space-y-1 ${
+                    <div className={`p-3.5 rounded-xl border ${
                       ref.eligibilityCheck.eligible
-                        ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
-                        : 'bg-amber-50/70 border-amber-200 text-amber-900'
+                        ? 'bg-emerald-50/60 border-emerald-100 text-emerald-900'
+                        : 'bg-amber-50/60 border-amber-100 text-amber-900'
                     }`}>
-                      <span className="text-[10px] font-black uppercase tracking-wider block">
+                      <span className="text-[10px] font-black uppercase tracking-wider block mb-1">
                         Policy Check: {ref.eligibilityCheck.eligible ? 'PASSED (Eligible)' : 'MANUAL REVIEW'}
                       </span>
                       <div className="text-[11px] font-medium space-y-0.5">
-                        <div>• Days Since Order: {ref.eligibilityCheck.daysSinceOrder} / 7 days max</div>
+                        <div>• Purchase Window: {ref.eligibilityCheck.daysSinceOrder} / 7 days max</div>
                         <div>• Course Progress: {ref.eligibilityCheck.progressPercent}% / 20% max</div>
                       </div>
                     </div>
                   </div>
 
-                  {/* Actions */}
                   {isPending && (
                     <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
                       <button
                         type="button"
                         onClick={() => handleRejectRefund(ref.id)}
-                        className="px-4 py-2 rounded-xl border border-slate-200 hover:border-rose-400 text-slate-600 hover:text-rose-600 font-bold text-xs transition-colors cursor-pointer flex items-center gap-1.5"
+                        className="px-4 py-2 rounded-full border border-slate-200 hover:border-rose-400 text-slate-600 hover:text-rose-600 font-bold text-xs transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                       >
                         <X className="w-3.5 h-3.5" />
-                        <span>Decline Refund</span>
+                        <span>Decline</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => handleApproveRefund(ref.id)}
-                        className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-500/20 transition-all cursor-pointer flex items-center gap-1.5"
+                        className="px-5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Approve &amp; Issue Credit Note</span>

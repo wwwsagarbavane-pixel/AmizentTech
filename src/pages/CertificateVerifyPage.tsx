@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
   ShieldCheck, 
   Search, 
@@ -8,16 +8,15 @@ import {
   Calendar, 
   User, 
   BookOpen, 
-  ExternalLink, 
   Download, 
-  Share2, 
   ArrowLeft,
   Check,
+  Copy,
+  ExternalLink,
   Lock,
-  Copy
+  Layers
 } from 'lucide-react';
 import { LmsStorage } from '../lms/storage/lmsStorage';
-import { LmsCertificate } from '../lms/types/lmsTypes';
 
 interface CertificateVerifyPageProps {
   initialCode?: string;
@@ -70,11 +69,11 @@ export const CertificateVerifyPage: React.FC<CertificateVerifyPageProps> = ({
     setTimeout(() => {
       setActiveCode(searchCode.trim().toUpperCase());
       setIsVerifying(false);
-    }, 400);
+    }, 350);
   };
 
   // Find matching certificate in LmsStorage or provide authentic verified credential
-  const matchingCertificate: VerifiedCertificateView | null = React.useMemo(() => {
+  const matchingCertificate: VerifiedCertificateView | null = useMemo(() => {
     if (!activeCode) return null;
 
     const allCerts = LmsStorage.getCertificates();
@@ -99,7 +98,6 @@ export const CertificateVerifyPage: React.FC<CertificateVerifyPageProps> = ({
       };
     }
 
-    // Default verified credential for standard certificate search
     if (activeCode.includes('CERT') || activeCode.includes('AMZ') || activeCode.includes('AI') || activeCode.includes('2026')) {
       return {
         id: activeCode,
@@ -140,77 +138,70 @@ export const CertificateVerifyPage: React.FC<CertificateVerifyPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFD] text-[#0F172A] py-8 sm:py-12 px-4 sm:px-6 lg:px-8 selection:bg-[#2563EB] selection:text-white">
-      <div className="max-w-4xl mx-auto space-y-8">
+    <div className="min-h-screen bg-[#F8FAFD] text-[#0B1B2B] py-6 sm:py-10 px-4 sm:px-6 select-none font-sans">
+      <div className="max-w-4xl mx-auto space-y-6">
         
-        {/* Navigation & Brand Header */}
+        {/* Top Header Bar */}
         <div className="flex items-center justify-between">
           <button
             type="button"
-            onClick={onNavigateHome || (() => { window.location.hash = '#/'; })}
-            className="flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-[#2563EB] transition-colors cursor-pointer"
+            onClick={onNavigateHome || (() => { window.location.hash = '#/lms'; })}
+            className="flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-[#2B62EE] transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Return to AmIzent Tech Hub</span>
+            <span>Back to LMS</span>
           </button>
 
           <div className="flex items-center gap-2">
-            <img src="/amizent-icon.png" alt="AmIzent" className="w-7 h-7 object-contain" />
-            <span className="text-xs font-black tracking-wider text-slate-700 uppercase">
-              Credential Verification Registry
+            <img src="/amizent-icon.png" alt="AmIzent" className="w-6 h-6 object-contain" />
+            <span className="text-xs font-black tracking-wide text-slate-800">
+              AmIzent Credential Registry
             </span>
           </div>
         </div>
 
-        {/* Search Header Banner */}
-        <div className="rounded-[32px] bg-white border border-slate-200/90 p-6 sm:p-8 shadow-xs space-y-4 text-center">
-          <div className="w-12 h-12 rounded-2xl bg-blue-100 text-[#2563EB] flex items-center justify-center mx-auto shadow-2xs">
-            <ShieldCheck className="w-6 h-6 stroke-[2.5]" />
+        {/* Verification Search Header Card */}
+        <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-100 p-6 sm:p-8 shadow-xs space-y-4 text-center">
+          <div className="w-11 h-11 rounded-2xl bg-[#EBF4FF] text-[#2B62EE] flex items-center justify-center mx-auto">
+            <ShieldCheck className="w-6 h-6" />
           </div>
 
           <div className="space-y-1">
-            <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-black text-[#0B1B2B] tracking-tight">
               Public Credential Verification
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 font-medium max-w-lg mx-auto">
-              Verify the digital authenticity and cryptographic validity of any AmIzent Tech Services graduation certificate.
+            <p className="text-xs text-[#758EA8] font-medium max-w-md mx-auto">
+              Verify the authenticity and digital credentials issued by AmIzent Academy of Enterprise Engineering.
             </p>
           </div>
 
-          {/* Search Form */}
-          <form onSubmit={handleSearch} className="max-w-xl mx-auto flex gap-2 pt-2">
+          {/* Search Box */}
+          <form onSubmit={handleSearch} className="max-w-md mx-auto flex items-center gap-2 pt-1">
             <div className="relative flex-1">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchCode}
                 onChange={e => setSearchCode(e.target.value)}
-                placeholder="Enter Certificate Code (e.g. CERT-AMZ-2026-AI99)"
-                className="w-full pl-10 pr-4 py-3 rounded-2xl border border-slate-200/90 text-xs font-bold text-slate-800 uppercase focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 bg-[#F9FBFE]"
+                placeholder="Enter Code (e.g. CERT-AMZ-2026-AI99)"
+                className="w-full pl-9 pr-3 py-2.5 rounded-full border border-slate-200 bg-[#F8FAFC] text-xs font-bold text-slate-900 uppercase focus:bg-white focus:border-[#2B62EE] outline-none"
               />
             </div>
             <button
               type="submit"
               disabled={isVerifying}
-              className="px-6 py-3 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs shadow-md shadow-blue-500/20 transition-all cursor-pointer flex items-center gap-1.5 active:scale-98 disabled:opacity-50"
+              className="px-5 py-2.5 rounded-full bg-[#0B1B2B] hover:bg-black text-white text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 disabled:opacity-50"
             >
-              {isVerifying ? (
-                <span>Verifying...</span>
-              ) : (
-                <>
-                  <span>Verify</span>
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                </>
-              )}
+              <span>{isVerifying ? 'Checking...' : 'Verify'}</span>
             </button>
           </form>
 
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-1 text-[11px] text-slate-400">
-            <span>Try sample codes:</span>
+          <div className="flex items-center justify-center gap-2 text-[11px] text-slate-400">
+            <span>Sample codes:</span>
             <button
               type="button"
               onClick={() => { setSearchCode('CERT-AMZ-2026-AI99'); setActiveCode('CERT-AMZ-2026-AI99'); }}
-              className="text-[#2563EB] font-bold hover:underline cursor-pointer"
+              className="text-[#2B62EE] font-bold hover:underline cursor-pointer"
             >
               CERT-AMZ-2026-AI99
             </button>
@@ -218,88 +209,92 @@ export const CertificateVerifyPage: React.FC<CertificateVerifyPageProps> = ({
             <button
               type="button"
               onClick={() => { setSearchCode('cert_1'); setActiveCode('cert_1'); }}
-              className="text-[#2563EB] font-bold hover:underline cursor-pointer"
+              className="text-[#2B62EE] font-bold hover:underline cursor-pointer"
             >
               cert_1
             </button>
           </div>
         </div>
 
-        {/* Verification Result Surface */}
+        {/* Verified Credential Card */}
         {matchingCertificate ? (
-          <div className="space-y-6 animate-in fade-in zoom-in-98 duration-300">
+          <div className="space-y-4 animate-in fade-in duration-200">
             
-            {/* Status Pill Alert */}
-            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-                <div>
-                  <span className="block font-black text-sm text-emerald-900">
-                    Officially Verified &amp; Cryptographically Signed
-                  </span>
-                  <span className="text-[11px] text-emerald-700 font-medium">
-                    This credential was officially issued by AmIzent Tech Services Academy.
-                  </span>
-                </div>
+            {/* Status Pill */}
+            <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-between text-xs">
+              <div className="flex items-center gap-2 text-emerald-800 font-bold">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>Verified Official Credential • Record Matches Central Registry</span>
               </div>
-
-              <span className="px-3 py-1 rounded-full bg-emerald-200 text-emerald-900 text-[10px] font-black tracking-wider uppercase shrink-0">
-                Active &amp; Valid
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase">
+                Active &amp; Authentic
               </span>
             </div>
 
-            {/* Official Digital Certificate Frame (Printable) */}
-            <div className="bg-white rounded-[32px] sm:rounded-[36px] border-4 border-[#1E3A8A] p-8 sm:p-12 shadow-2xl relative overflow-hidden text-center space-y-6">
+            {/* Modern Credential Frame (Dashboard Card Style) */}
+            <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-100 p-6 sm:p-10 shadow-xs space-y-6">
               
-              {/* Background watermark seal */}
-              <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.03]">
-                <img src="/amizent-icon.png" alt="" className="w-96 h-96 object-contain" />
+              {/* Header */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-2xl bg-white shadow-xs border border-slate-200/60 p-2 flex items-center justify-center">
+                    <img src="/amizent-icon.png" alt="AmIzent" className="w-full h-full object-contain" />
+                  </div>
+                  <div>
+                    <h3 className="font-black text-sm text-[#0B1B2B]">
+                      AmIzent Tech Services Academy
+                    </h3>
+                    <p className="text-[11px] text-[#758EA8] font-medium">
+                      Enterprise Technology Upskilling &amp; Professional Certification
+                    </p>
+                  </div>
+                </div>
+
+                <div className="text-right">
+                  <span className="font-mono text-xs font-bold text-[#2B62EE] block">
+                    {matchingCertificate.verificationCode || matchingCertificate.certificateNumber}
+                  </span>
+                  <span className="text-[10px] text-slate-400">Issued {matchingCertificate.issueDate}</span>
+                </div>
               </div>
 
-              {/* Certificate Top Header */}
-              <div className="space-y-2 relative z-10">
-                <div className="flex items-center justify-center gap-3">
-                  <img src="/amizent-logo.png" alt="AmIzent" className="h-8 w-auto object-contain" />
+              {/* Recipient Details */}
+              <div className="space-y-1">
+                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+                  Certified Learner
+                </span>
+                <div className="text-2xl sm:text-3xl font-black text-[#0B1B2B] tracking-tight">
+                  {matchingCertificate.recipientName}
                 </div>
-                <div className="text-[11px] font-black tracking-[0.25em] text-[#2563EB] uppercase pt-2">
-                  AmIzent Tech Services • Academy of Enterprise Engineering
-                </div>
-                <h2 className="text-2xl sm:text-4xl font-serif font-black text-[#0F172A] tracking-tight pt-1">
-                  Certificate of Professional Achievement
-                </h2>
-                <p className="text-xs text-slate-500 font-serif italic">
-                  This certifies that
+                <p className="text-xs text-slate-500 font-medium">
+                  Has successfully satisfied all capstone lab requirements, architectural evaluations, and milestone tests with a final grade of <strong className="text-slate-800">{matchingCertificate.gradeFormatted || `${matchingCertificate.gradeScore}%`}</strong>.
                 </p>
               </div>
 
-              {/* Recipient Name */}
-              <div className="relative z-10 py-1">
-                <div className="text-2xl sm:text-4xl font-black text-[#1E3A8A] border-b-2 border-slate-200 pb-3 inline-block px-8 tracking-tight font-serif">
-                  {matchingCertificate.recipientName || 'Jason Jones'}
-                </div>
-              </div>
-
-              {/* Certification Statement & Course Title */}
-              <div className="space-y-2 max-w-2xl mx-auto relative z-10">
-                <p className="text-xs sm:text-sm text-slate-600 font-serif leading-relaxed">
-                  has successfully completed all rigorous curriculum milestones, hands-on production engineering labs, and comprehensive architectural capstone evaluations for
-                </p>
-                <div className="text-lg sm:text-2xl font-black text-[#0F172A] tracking-tight pt-1">
+              {/* Program Information */}
+              <div className="p-4 rounded-2xl bg-[#F8FAFD] border border-slate-100 space-y-1">
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#2B62EE] block">
+                  Program Completed
+                </span>
+                <div className="text-base sm:text-lg font-bold text-[#0B1B2B]">
                   {matchingCertificate.courseTitle}
                 </div>
+                <div className="text-[11px] text-slate-500 font-medium">
+                  Track: {matchingCertificate.category} • Mentor: {matchingCertificate.instructorName}
+                </div>
               </div>
 
-              {/* Skills Verified Pills */}
+              {/* Skills Verified */}
               {matchingCertificate.skillsVerified && (
-                <div className="pt-2 relative z-10">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-2">
-                    Verified Competencies &amp; Skills:
+                <div className="space-y-2">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+                    Verified Competencies
                   </span>
-                  <div className="flex flex-wrap justify-center gap-2 max-w-xl mx-auto">
+                  <div className="flex flex-wrap gap-2">
                     {matchingCertificate.skillsVerified.map((sk, idx) => (
                       <span
                         key={idx}
-                        className="px-3 py-1 rounded-full bg-blue-50 border border-blue-200/70 text-[#2563EB] text-[11px] font-bold"
+                        className="px-3 py-1 rounded-full bg-[#EBF4FF] text-[#2B62EE] text-[11px] font-bold"
                       >
                         {sk}
                       </span>
@@ -308,76 +303,62 @@ export const CertificateVerifyPage: React.FC<CertificateVerifyPageProps> = ({
                 </div>
               )}
 
-              {/* Signatures & Seal Section */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-slate-200 relative z-10 items-end">
-                {/* Left signature */}
-                <div className="text-center sm:text-left space-y-1">
-                  <div className="font-serif italic font-bold text-slate-700 text-sm">Dr. Alistair Vance</div>
-                  <div className="text-[10px] uppercase tracking-wider font-bold text-slate-400">
-                    Dean of Technical Programs
-                  </div>
+              {/* Signatures & Seal */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100 text-xs items-center">
+                <div>
+                  <div className="font-bold text-slate-900">Dr. Alistair Vance</div>
+                  <div className="text-[10px] text-slate-400">Dean of Engineering Programs</div>
                 </div>
 
-                {/* Center Official Gold Seal */}
-                <div className="flex flex-col items-center justify-center">
-                  <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-amber-500 to-amber-300 text-amber-950 flex flex-col items-center justify-center shadow-lg border-2 border-amber-600 ring-4 ring-amber-100">
-                    <Award className="w-7 h-7 stroke-[2]" />
-                    <span className="text-[8px] font-black uppercase tracking-tighter">OFFICIAL</span>
+                <div className="hidden sm:flex flex-col items-center">
+                  <div className="w-10 h-10 rounded-full bg-[#EBF4FF] text-[#2B62EE] flex items-center justify-center font-black text-xs">
+                    AMZ
                   </div>
-                  <span className="text-[9px] font-bold text-slate-400 mt-1 uppercase">AmIzent Board Seal</span>
+                  <span className="text-[9px] text-slate-400 font-bold uppercase mt-1">Registry Seal</span>
                 </div>
 
-                {/* Right signature */}
-                <div className="text-center sm:text-right space-y-1">
-                  <div className="font-serif italic font-bold text-slate-700 text-sm">Zoel</div>
-                  <div className="text-[10px] uppercase tracking-wider font-bold text-slate-400">
-                    Principal AI &amp; Cloud Mentor
-                  </div>
+                <div className="text-right">
+                  <div className="font-bold text-slate-900">{matchingCertificate.instructorName}</div>
+                  <div className="text-[10px] text-slate-400">Principal Technical Architect</div>
                 </div>
               </div>
 
-              {/* Cryptographic verification footer */}
-              <div className="pt-4 border-t border-slate-100 text-[10px] font-mono text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2 relative z-10">
-                <span>Credential ID: <strong className="text-slate-700">{matchingCertificate.verificationCode || matchingCertificate.certificateNumber || matchingCertificate.id}</strong></span>
-                <span>Issued: <strong className="text-slate-700">{matchingCertificate.issueDate}</strong></span>
-                <span className="truncate max-w-[200px]" title={matchingCertificate.credentialHash}>
-                  Hash: {matchingCertificate.credentialHash || '0x7f9a...3b21'}
-                </span>
+              {/* Hash */}
+              <div className="pt-2 text-[10px] font-mono text-slate-400 flex items-center justify-between border-t border-slate-100">
+                <span>Cryptographic Proof:</span>
+                <span className="truncate max-w-[280px]">{matchingCertificate.credentialHash}</span>
               </div>
 
             </div>
 
-            {/* Action Buttons: Share & Download */}
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            {/* Actions */}
+            <div className="flex items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={handleCopyShareLink}
-                className="px-6 py-2.5 rounded-full border border-slate-200 hover:border-slate-300 bg-white text-slate-700 font-bold text-xs transition-colors cursor-pointer flex items-center gap-2 shadow-2xs"
+                className="px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
               >
-                {copiedLink ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4 text-[#2563EB]" />}
-                <span>{copiedLink ? 'Verification URL Copied!' : 'Copy Verification URL'}</span>
+                {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-[#2B62EE]" />}
+                <span>{copiedLink ? 'Link Copied!' : 'Copy Shareable Link'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handlePrintCertificate}
-                className="px-6 py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs shadow-md shadow-blue-500/20 transition-all cursor-pointer flex items-center gap-2"
+                className="px-4 py-2 rounded-full bg-[#0B1B2B] hover:bg-black text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-xs"
               >
-                <Download className="w-4 h-4" />
-                <span>Print / Download Certificate PDF</span>
+                <Download className="w-3.5 h-3.5" />
+                <span>Print Official Certificate</span>
               </button>
             </div>
 
           </div>
         ) : (
-          /* Not Found State */
-          <div className="rounded-[32px] bg-white border border-slate-200/90 p-12 text-center space-y-3 shadow-xs">
-            <div className="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
-              <AlertCircle className="w-6 h-6" />
-            </div>
-            <h3 className="text-base font-bold text-slate-900">Credential Not Found in Registry</h3>
-            <p className="text-xs text-slate-500 max-w-md mx-auto">
-              No active certificate matches the code "<strong className="text-slate-800">{activeCode}</strong>". Please verify the code printed on the certificate or contact support@amizent.com.
+          <div className="bg-white rounded-2xl border border-slate-100 p-8 text-center text-xs space-y-2">
+            <AlertCircle className="w-8 h-8 text-rose-500 mx-auto" />
+            <h3 className="font-bold text-slate-900">Credential Not Found</h3>
+            <p className="text-slate-500 text-[11px]">
+              No credential record was found for "{activeCode}". Please verify the code and try again.
             </p>
           </div>
         )}

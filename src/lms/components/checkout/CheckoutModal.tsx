@@ -351,21 +351,21 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200">
       
-      <div className="relative w-full max-w-4xl bg-white rounded-[28px] sm:rounded-[36px] shadow-2xl border border-slate-200/90 overflow-hidden flex flex-col my-auto max-h-[92vh]">
+      <div className="relative w-full max-w-4xl bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col my-auto max-h-[92vh]">
         
         {/* Top Header Bar */}
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70 shrink-0">
+        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-100 text-[#2563EB] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#EBF4FF] text-[#2B62EE] flex items-center justify-center">
               <ShieldCheck className="w-4 h-4 stroke-[2.5]" />
             </div>
             <div>
-              <h2 className="text-sm sm:text-base font-black text-[#0F172A] tracking-tight">
+              <h2 className="text-sm sm:text-base font-black text-[#0B1B2B] tracking-tight">
                 Secure AmIzent Checkout
               </h2>
-              <p className="text-[11px] text-slate-500 font-medium">
+              <p className="text-[11px] text-[#758EA8] font-medium">
                 256-bit Encrypted Transaction • Official Tax Receipt Issued
               </p>
             </div>
@@ -433,14 +433,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => {
                     onClose();
                     onSuccess?.(completedOrder);
                   }}
-                  className="w-full sm:w-auto px-7 py-3 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-500/20 transition-all cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-[#0B1B2B] hover:bg-black text-white text-xs sm:text-sm font-bold shadow-xs transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-95"
                 >
                   <span>Start Course Now</span>
                   <ArrowRight className="w-4 h-4" />
@@ -449,9 +449,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 <button
                   type="button"
                   onClick={handleDownloadInvoice}
-                  className="w-full sm:w-auto px-6 py-3 rounded-full border border-slate-200 hover:border-slate-300 bg-white text-slate-700 hover:text-slate-900 text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-full border border-slate-200 hover:border-slate-300 bg-white text-slate-700 hover:text-slate-900 text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-95"
                 >
-                  <Download className="w-4 h-4 text-[#2563EB]" />
+                  <Download className="w-4 h-4 text-[#2B62EE]" />
                   <span>Download Tax Invoice (PDF)</span>
                 </button>
               </div>
@@ -843,7 +843,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   type="button"
                   disabled={isProcessing}
                   onClick={handleProcessPayment}
-                  className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#1E40AF] text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-500/20 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 active:scale-98"
+                  className="w-full py-3 px-4 rounded-full bg-[#0B1B2B] hover:bg-black text-white font-bold text-xs sm:text-sm shadow-xs transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 active:scale-95"
                 >
                   {isProcessing ? (
                     <>

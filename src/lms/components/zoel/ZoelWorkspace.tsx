@@ -72,7 +72,7 @@ import {
   WebLlmModelId
 } from '../../services/webLlmService';
 import { ZoelMarkdown } from './ZoelMarkdown';
-import { ZoelParticleHologram } from './ZoelParticleHologram';
+import { ZoelGoldenHologram } from './ZoelGoldenHologram';
 
 export interface ZoelWorkspaceProps {
   mode: 'page' | 'drawer' | 'landing';
@@ -92,7 +92,7 @@ const ZoelSapphireOrb: React.FC<{
 }> = ({ size = 'md', status = 'idle' }) => {
   return (
     <div className="relative w-full max-w-sm mx-auto flex items-center justify-center select-none py-1">
-      <ZoelParticleHologram
+      <ZoelGoldenHologram
         size={size}
         status={status}
       />
@@ -1213,7 +1213,7 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
           {/* Center 3D Particle Hologram */}
           <div className="relative z-10 flex-1 flex flex-col items-center justify-center my-auto py-2 space-y-4">
             <div className="relative w-full max-w-sm mx-auto flex items-center justify-center">
-              <ZoelParticleHologram
+              <ZoelGoldenHologram
                 size={mode === 'drawer' ? 'md' : 'lg'}
                 status={voiceCallStatus}
               />

@@ -8,16 +8,16 @@ export interface ZoelGoldenHologramProps {
   onClick?: () => void;
 }
 
-// Procedural soft glowing particle sprite texture
+// Procedural soft glowing particle sprite texture (Electric Blue / Cyan)
 function createParticleTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 64;
   canvas.height = 64;
   const ctx = canvas.getContext('2d')!;
   const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
-  grad.addColorStop(0.2, 'rgba(255, 220, 120, 0.9)');
-  grad.addColorStop(0.5, 'rgba(255, 140, 20, 0.4)');
+  grad.addColorStop(0, 'rgba(255, 255, 255, 1)'); // brilliant white spark core
+  grad.addColorStop(0.2, 'rgba(0, 240, 255, 0.95)'); // intense electric cyan
+  grad.addColorStop(0.5, 'rgba(0, 120, 255, 0.45)'); // rich sky azure
   grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 64, 64);
@@ -26,17 +26,17 @@ function createParticleTexture(): THREE.CanvasTexture {
   return texture;
 }
 
-// Procedural intense core glow sprite texture
+// Procedural intense core glow sprite texture (Glowing Cyan-Blue)
 function createCoreGlowTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 128;
   canvas.height = 128;
   const ctx = canvas.getContext('2d')!;
   const grad = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-  grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
-  grad.addColorStop(0.18, 'rgba(255, 235, 160, 0.95)');
-  grad.addColorStop(0.45, 'rgba(255, 130, 10, 0.6)');
-  grad.addColorStop(0.75, 'rgba(200, 50, 0, 0.2)');
+  grad.addColorStop(0, 'rgba(255, 255, 255, 1)'); // brilliant white core
+  grad.addColorStop(0.18, 'rgba(180, 245, 255, 0.95)'); // radiant white-cyan
+  grad.addColorStop(0.45, 'rgba(0, 160, 255, 0.65)'); // vibrant blue
+  grad.addColorStop(0.75, 'rgba(0, 60, 200, 0.25)'); // deep cobalt edge
   grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 128, 128);
@@ -69,10 +69,10 @@ export const ZoelGoldenHologram: React.FC<ZoelGoldenHologramProps> = ({
     const container = mountRef.current;
     if (!container) return;
 
-    // 1. Scene & Transparent Camera
+    // 1. Scene & Transparent Camera (Closer perspective for rich 3D depth)
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-    camera.position.set(0, 0, 5.8);
+    camera.position.set(0, 0, 5.0);
 
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
@@ -88,11 +88,15 @@ export const ZoelGoldenHologram: React.FC<ZoelGoldenHologramProps> = ({
     const particleTexture = createParticleTexture();
     const coreTexture = createCoreGlowTexture();
 
-    // Hologram Main Group (Tilts with mouse)
+    // Hologram Main Group - Natural 3D orbital resting tilt
+    const defaultRotX = 0.28;
+    const defaultRotY = -0.34;
     const hologramGroup = new THREE.Group();
+    hologramGroup.rotation.x = defaultRotX;
+    hologramGroup.rotation.y = defaultRotY;
     scene.add(hologramGroup);
 
-    // 2. Central Super Core Sprite (Hot white-gold blazing center)
+    // 2. Central Super Core Sprite (Hot white-cyan blazing center)
     const coreMaterial = new THREE.SpriteMaterial({
       map: coreTexture,
       blending: THREE.AdditiveBlending,
@@ -114,7 +118,7 @@ export const ZoelGoldenHologram: React.FC<ZoelGoldenHologramProps> = ({
     coronaSprite.scale.set(2.4, 2.4, 2.4);
     hologramGroup.add(coronaSprite);
 
-    // 3. Dense 3D Spherical Particle Cloud (5,000 glowing golden particles)
+    // 3. Dense 3D Spherical Particle Cloud (5,000 glowing blue particles)
     const particleCount = 4500;
     const sphereGeo = new THREE.BufferGeometry();
     const positions = new Float32Array(particleCount * 3);
@@ -123,22 +127,24 @@ export const ZoelGoldenHologram: React.FC<ZoelGoldenHologramProps> = ({
     const angles = new Float32Array(particleCount);
     const speeds = new Float32Array(particleCount);
 
-    const colorHot = new THREE.Color('#fff4cc');
-    const colorGold = new THREE.Color('#ffb700');
-    const colorAmber = new THREE.Color('#ff7700');
-    const colorDeep = new THREE.Color('#cc3300');
+    const colorHot = new THREE.Color('#ffffff'); // Brilliant white
+    const colorCyan = new THREE.Color('#00f0ff'); // Electric cyan
+    const colorSky = new THREE.Color('#0091ff'); // Radiant sky blue
 
     for (let i = 0; i < particleCount; i++) {
-      // Concentric sphere & disk distribution
-      const isDisk = i % 3 === 0;
-      let r = 0.3 + Math.random() * 1.6;
-      if (isDisk) {
-        r = 0.6 + Math.random() * 1.5;
-      }
-      baseRadii[i] = r;
-
-      const phi = isDisk ? (Math.random() - 0.5) * 0.4 + Math.PI / 2 : Math.acos(2 * Math.random() - 1);
+      let r: number;
+      const phi = Math.acos(2 * Math.random() - 1); // Exact uniform spherical surface projection
       const theta = Math.random() * Math.PI * 2;
+
+      if (i < 3400) {
+        // Defined 3D Spherical Orb Shell (creates a crisp, round, beautiful spherical silhouette)
+        r = 1.48 + Math.random() * 0.08;
+      } else {
+        // Concentrated Inner Core Layer for rich 3D volumetric depth
+        r = 0.76 + Math.random() * 0.16;
+      }
+
+      baseRadii[i] = r;
       angles[i] = theta;
       speeds[i] = (0.005 + Math.random() * 0.012) * (Math.random() > 0.5 ? 1 : -1);
 
@@ -146,15 +152,12 @@ export const ZoelGoldenHologram: React.FC<ZoelGoldenHologramProps> = ({
       positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
       positions[i * 3 + 2] = r * Math.cos(phi);
 
-      // Color gradation: inner particles are white-hot, outer are golden-amber
-      const normR = (r - 0.3) / 1.6;
+      // Keep particles purely radiant and glowing (NO dark colors)
       const c = new THREE.Color();
-      if (normR < 0.25) {
-        c.lerpColors(colorHot, colorGold, normR / 0.25);
-      } else if (normR < 0.65) {
-        c.lerpColors(colorGold, colorAmber, (normR - 0.25) / 0.4);
+      if (i >= 3400) {
+        c.lerpColors(colorHot, colorCyan, Math.random() * 0.65);
       } else {
-        c.lerpColors(colorAmber, colorDeep, (normR - 0.65) / 0.35);
+        c.lerpColors(colorCyan, colorSky, Math.random() * 0.75);
       }
 
       colors[i * 3] = c.r;
@@ -164,6 +167,20 @@ export const ZoelGoldenHologram: React.FC<ZoelGoldenHologramProps> = ({
 
     sphereGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     sphereGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+    // Base positions and 3D shatter dispersion vectors for interactive breakup animation
+    const basePositions = new Float32Array(positions);
+    const scatterDirs = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i++) {
+      const dx = Math.random() - 0.5;
+      const dy = Math.random() - 0.5;
+      const dz = Math.random() - 0.5;
+      const len = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+      const power = 0.9 + Math.random() * 1.6;
+      scatterDirs[i * 3] = (dx / len) * power;
+      scatterDirs[i * 3 + 1] = (dy / len) * power;
+      scatterDirs[i * 3 + 2] = (dz / len) * power;
+    }
 
     const sphereMat = new THREE.PointsMaterial({
       size: 0.048,
@@ -178,7 +195,7 @@ export const ZoelGoldenHologram: React.FC<ZoelGoldenHologramProps> = ({
     const particlePoints = new THREE.Points(sphereGeo, sphereMat);
     hologramGroup.add(particlePoints);
 
-    // 4. Prominent Swirling Fiery Vortex / Solar Filament (from Image 2)
+    // 4. Prominent Swirling Fiery Vortex / Solar Filament
     const spiralCount = 1200;
     const spiralGeo = new THREE.BufferGeometry();
     const spiralPositions = new Float32Array(spiralCount * 3);
@@ -194,7 +211,7 @@ export const ZoelGoldenHologram: React.FC<ZoelGoldenHologramProps> = ({
       spiralPositions[i * 3 + 1] = Math.sin(arcAngle) * (arcR * 0.85 + spread);
       spiralPositions[i * 3 + 2] = Math.sin(arcAngle * 2) * 0.32 + spread;
 
-      const sc = new THREE.Color().lerpColors(colorHot, colorAmber, t);
+      const sc = new THREE.Color().lerpColors(colorHot, colorSky, t);
       spiralColors[i * 3] = sc.r;
       spiralColors[i * 3 + 1] = sc.g;
       spiralColors[i * 3 + 2] = sc.b;
@@ -202,6 +219,19 @@ export const ZoelGoldenHologram: React.FC<ZoelGoldenHologramProps> = ({
 
     spiralGeo.setAttribute('position', new THREE.BufferAttribute(spiralPositions, 3));
     spiralGeo.setAttribute('color', new THREE.BufferAttribute(spiralColors, 3));
+
+    const baseSpiralPositions = new Float32Array(spiralPositions);
+    const spiralScatterDirs = new Float32Array(spiralCount * 3);
+    for (let i = 0; i < spiralCount; i++) {
+      const dx = Math.random() - 0.5;
+      const dy = Math.random() - 0.5;
+      const dz = Math.random() - 0.5;
+      const len = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+      const power = 1.0 + Math.random() * 1.8;
+      spiralScatterDirs[i * 3] = (dx / len) * power;
+      spiralScatterDirs[i * 3 + 1] = (dy / len) * power;
+      spiralScatterDirs[i * 3 + 2] = (dz / len) * power;
+    }
 
     const spiralMat = new THREE.PointsMaterial({
       size: 0.055,
@@ -213,108 +243,50 @@ export const ZoelGoldenHologram: React.FC<ZoelGoldenHologramProps> = ({
       depthWrite: false
     });
     const spiralPoints = new THREE.Points(spiralGeo, spiralMat);
+    spiralPoints.rotation.x = 0.35; // 3D vortex inclination
     hologramGroup.add(spiralPoints);
 
-    // 5. High-Tech Concentric Circular HUD Tracks (from Image 2)
-    const hudGroup = new THREE.Group();
-    hologramGroup.add(hudGroup);
-
-    // 5a. Outer Compass Tick Ring (Exact radial tick marks around perimeter)
-    const tickPositions: number[] = [];
-    const tickColors: number[] = [];
-    const tickCount = 80;
-    const rOuter = 2.15;
-
-    for (let i = 0; i < tickCount; i++) {
-      const angle = (i / tickCount) * Math.PI * 2;
-      const isMajor = i % 5 === 0;
-      const rInner = isMajor ? rOuter - 0.16 : rOuter - 0.07;
-
-      tickPositions.push(Math.cos(angle) * rInner, Math.sin(angle) * rInner, 0);
-      tickPositions.push(Math.cos(angle) * rOuter, Math.sin(angle) * rOuter, 0);
-
-      const tc = isMajor ? colorHot : colorAmber;
-      tickColors.push(tc.r, tc.g, tc.b);
-      tickColors.push(tc.r, tc.g, tc.b);
-    }
-
-    const tickGeo = new THREE.BufferGeometry();
-    tickGeo.setAttribute('position', new THREE.Float32BufferAttribute(tickPositions, 3));
-    tickGeo.setAttribute('color', new THREE.Float32BufferAttribute(tickColors, 3));
-
-    const tickMat = new THREE.LineBasicMaterial({
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.75,
-      blending: THREE.AdditiveBlending
-    });
-    const tickMesh = new THREE.LineSegments(tickGeo, tickMat);
-    hudGroup.add(tickMesh);
-
-    // 5b. Dashed Orbital Rings (Concentric circular lines with gaps)
-    const ring1Positions: number[] = [];
-    const segs = 140;
-    const r1 = 1.95;
-    for (let i = 0; i < segs; i++) {
-      if (i % 8 < 5) {
-        const a1 = (i / segs) * Math.PI * 2;
-        const a2 = ((i + 1) / segs) * Math.PI * 2;
-        ring1Positions.push(Math.cos(a1) * r1, Math.sin(a1) * r1, 0);
-        ring1Positions.push(Math.cos(a2) * r1, Math.sin(a2) * r1, 0);
-      }
-    }
-    const ring1Geo = new THREE.BufferGeometry();
-    ring1Geo.setAttribute('position', new THREE.Float32BufferAttribute(ring1Positions, 3));
-    const ring1Mat = new THREE.LineBasicMaterial({
-      color: 0xffa020,
-      transparent: true,
-      opacity: 0.7,
-      blending: THREE.AdditiveBlending
-    });
-    const ring1Mesh = new THREE.LineSegments(ring1Geo, ring1Mat);
-    hudGroup.add(ring1Mesh);
-
-    // 5c. Counter-Rotating Inner Gimbal Ring
-    const ring2Positions: number[] = [];
-    const r2 = 1.65;
-    for (let i = 0; i < segs; i++) {
-      if (i % 12 < 8) {
-        const a1 = (i / segs) * Math.PI * 2;
-        const a2 = ((i + 1) / segs) * Math.PI * 2;
-        ring2Positions.push(Math.cos(a1) * r2, Math.sin(a1) * r2, 0);
-        ring2Positions.push(Math.cos(a2) * r2, Math.sin(a2) * r2, 0);
-      }
-    }
-    const ring2Geo = new THREE.BufferGeometry();
-    ring2Geo.setAttribute('position', new THREE.Float32BufferAttribute(ring2Positions, 3));
-    const ring2Mat = new THREE.LineBasicMaterial({
-      color: 0xffd060,
-      transparent: true,
-      opacity: 0.55,
-      blending: THREE.AdditiveBlending
-    });
-    const ring2Mesh = new THREE.LineSegments(ring2Geo, ring2Mat);
-    ring2Mesh.rotation.x = 0.45;
-    hudGroup.add(ring2Mesh);
-
-    // 6. Interactive Mouse Tilt Tracking
-    let targetRotX = 0;
-    let targetRotY = 0;
+    // 5. Interactive Mouse Tracking & Shatter Particle Breakup
+    let targetRotX = defaultRotX;
+    let targetRotY = defaultRotY;
+    let targetDisperse = 0;
+    let currentDisperse = 0;
+    let isDispersedActive = false;
+    let lastMouseMoveTime = 0;
 
     const handleMouseMove = (e: MouseEvent) => {
       const rect = container.getBoundingClientRect();
       const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       const ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
-      targetRotY = nx * 0.45;
-      targetRotX = -ny * 0.45;
+      targetRotY = defaultRotY + nx * 0.55;
+      targetRotX = defaultRotX - ny * 0.55;
+
+      // On hover movement, particles shatter and break apart outwards!
+      lastMouseMoveTime = performance.now();
+      targetDisperse = 0.58;
+    };
+
+    const handleMouseEnter = () => {
+      lastMouseMoveTime = performance.now();
+      targetDisperse = 0.52;
+    };
+
+    const handleMouseDown = () => {
+      // Click shockwave: explosive shatter!
+      lastMouseMoveTime = performance.now();
+      targetDisperse = 0.95;
     };
 
     const handleMouseLeave = () => {
-      targetRotX = 0;
-      targetRotY = 0;
+      targetRotX = defaultRotX;
+      targetRotY = defaultRotY;
+      // When mouse leaves, particles magnetically assemble back into the pristine orb!
+      targetDisperse = 0;
     };
 
     container.addEventListener('mousemove', handleMouseMove);
+    container.addEventListener('mouseenter', handleMouseEnter);
+    container.addEventListener('mousedown', handleMouseDown);
     container.addEventListener('mouseleave', handleMouseLeave);
 
     // 7. Animation Loop
@@ -328,39 +300,86 @@ export const ZoelGoldenHologram: React.FC<ZoelGoldenHologramProps> = ({
 
       // Dynamic rotation speed based on status
       let baseSpeed = 0.4;
-      let pulseFreq = 2.0;
+      let pulseFreq = 1.8; // Calming natural respiratory rhythm
       let coreScale = 1.0;
 
       if (currentStatus === 'thinking') {
         baseSpeed = 1.6;
-        pulseFreq = 6.0;
+        pulseFreq = 5.0;
         coreScale = 1.25;
       } else if (currentStatus === 'speaking') {
         baseSpeed = 0.9;
-        pulseFreq = 4.0;
+        pulseFreq = 3.6;
         coreScale = 1.15 + Math.sin(elapsed * 10) * 0.15;
       } else if (currentStatus === 'listening') {
         baseSpeed = 0.6;
-        pulseFreq = 3.0;
+        pulseFreq = 2.6;
       }
 
-      // Smooth mouse tilt parallax
-      hologramGroup.rotation.x += (targetRotX - hologramGroup.rotation.x) * 0.08;
-      hologramGroup.rotation.y += (targetRotY - hologramGroup.rotation.y) * 0.08;
+      // Auto-gravitate back together if mouse rests still inside container for > 350ms
+      if (targetDisperse > 0 && performance.now() - lastMouseMoveTime > 350) {
+        targetDisperse = 0;
+      }
 
-      // Rotate particle cloud & rings
+      // Smooth springy dispersal interpolation
+      currentDisperse += (targetDisperse - currentDisperse) * 0.08;
+
+      if (currentDisperse > 0.002) {
+        isDispersedActive = true;
+        const pArr = (sphereGeo.attributes.position as THREE.BufferAttribute).array as Float32Array;
+        for (let i = 0; i < particleCount; i++) {
+          const idx = i * 3;
+          pArr[idx] = basePositions[idx] + scatterDirs[idx] * currentDisperse;
+          pArr[idx + 1] = basePositions[idx + 1] + scatterDirs[idx + 1] * currentDisperse;
+          pArr[idx + 2] = basePositions[idx + 2] + scatterDirs[idx + 2] * currentDisperse;
+        }
+        sphereGeo.attributes.position.needsUpdate = true;
+
+        const sArr = (spiralGeo.attributes.position as THREE.BufferAttribute).array as Float32Array;
+        for (let i = 0; i < spiralCount; i++) {
+          const idx = i * 3;
+          sArr[idx] = baseSpiralPositions[idx] + spiralScatterDirs[idx] * currentDisperse;
+          sArr[idx + 1] = baseSpiralPositions[idx + 1] + spiralScatterDirs[idx + 1] * currentDisperse;
+          sArr[idx + 2] = baseSpiralPositions[idx + 2] + spiralScatterDirs[idx + 2] * currentDisperse;
+        }
+        spiralGeo.attributes.position.needsUpdate = true;
+      } else if (isDispersedActive) {
+        // Magnetic snap-back and reset flag so zero overhead when assembled!
+        isDispersedActive = false;
+        currentDisperse = 0;
+        const pArr = (sphereGeo.attributes.position as THREE.BufferAttribute).array as Float32Array;
+        pArr.set(basePositions);
+        sphereGeo.attributes.position.needsUpdate = true;
+
+        const sArr = (spiralGeo.attributes.position as THREE.BufferAttribute).array as Float32Array;
+        sArr.set(baseSpiralPositions);
+        spiralGeo.attributes.position.needsUpdate = true;
+      }
+
+      // Subtle autonomous floating 3D breath + smooth mouse tilt parallax
+      const floatX = Math.sin(elapsed * 0.7) * 0.04;
+      const floatY = Math.cos(elapsed * 0.5) * 0.04;
+      hologramGroup.rotation.x += (targetRotX + floatX - hologramGroup.rotation.x) * 0.08;
+      hologramGroup.rotation.y += (targetRotY + floatY - hologramGroup.rotation.y) * 0.08;
+
+      // Rotate particle cloud & spiral vortex
       particlePoints.rotation.z += 0.003 * baseSpeed;
       particlePoints.rotation.y += 0.005 * baseSpeed;
 
       spiralPoints.rotation.z += 0.012 * baseSpeed;
       spiralPoints.rotation.y -= 0.008 * baseSpeed;
 
-      tickMesh.rotation.z -= 0.002 * baseSpeed;
-      ring1Mesh.rotation.z += 0.006 * baseSpeed;
-      ring2Mesh.rotation.z -= 0.01 * baseSpeed;
+      // 3D Organic Breathing Animation (Inhale & Exhale Expansion on GPU)
+      const breathCycle = Math.sin(elapsed * pulseFreq);
+      const orbScale = 1 + breathCycle * 0.055;
+      const spiralScale = 1 + breathCycle * 0.065;
+
+      // Entire 3D particle sphere breathes smoothly
+      particlePoints.scale.set(orbScale, orbScale, orbScale);
+      spiralPoints.scale.set(spiralScale, spiralScale, spiralScale);
 
       // Breathing Core Glow
-      const corePulse = coreScale * (1 + Math.sin(elapsed * pulseFreq) * 0.12);
+      const corePulse = coreScale * (1 + breathCycle * 0.15 + currentDisperse * 0.35);
       coreSprite.scale.set(1.4 * corePulse, 1.4 * corePulse, 1);
       coronaSprite.scale.set(2.4 * corePulse, 2.4 * corePulse, 1);
 
@@ -372,6 +391,8 @@ export const ZoelGoldenHologram: React.FC<ZoelGoldenHologramProps> = ({
     return () => {
       cancelAnimationFrame(animId);
       container.removeEventListener('mousemove', handleMouseMove);
+      container.removeEventListener('mouseenter', handleMouseEnter);
+      container.removeEventListener('mousedown', handleMouseDown);
       container.removeEventListener('mouseleave', handleMouseLeave);
       renderer.dispose();
       particleTexture.dispose();
@@ -380,12 +401,6 @@ export const ZoelGoldenHologram: React.FC<ZoelGoldenHologramProps> = ({
       sphereMat.dispose();
       spiralGeo.dispose();
       spiralMat.dispose();
-      tickGeo.dispose();
-      tickMat.dispose();
-      ring1Geo.dispose();
-      ring1Mat.dispose();
-      ring2Geo.dispose();
-      ring2Mat.dispose();
       coreMaterial.dispose();
       coronaMaterial.dispose();
     };
@@ -402,7 +417,7 @@ export const ZoelGoldenHologram: React.FC<ZoelGoldenHologramProps> = ({
         className="absolute inset-0 rounded-full pointer-events-none"
         style={{
           background:
-            'radial-gradient(circle, rgba(255, 140, 0, 0.22) 0%, rgba(255, 90, 0, 0.08) 45%, rgba(0, 0, 0, 0) 72%)',
+            'radial-gradient(circle, rgba(0, 180, 255, 0.22) 0%, rgba(0, 110, 240, 0.08) 45%, rgba(0, 0, 0, 0) 72%)',
           filter: 'blur(12px)'
         }}
       />
@@ -411,7 +426,7 @@ export const ZoelGoldenHologram: React.FC<ZoelGoldenHologramProps> = ({
       <div
         ref={mountRef}
         style={{ width: dimension, height: dimension }}
-        className="relative z-10 block pointer-events-none drop-shadow-[0_0_35px_rgba(255,140,0,0.45)]"
+        className="relative z-10 block pointer-events-none drop-shadow-[0_0_35px_rgba(0,180,255,0.45)]"
       />
     </div>
   );

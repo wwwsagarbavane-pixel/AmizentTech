@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@mlc-ai/web-llm": "^0.2.89",
+    "@react-three/drei": "^9.122.0",
+    "@react-three/fiber": "^8.18.0",
     "canvas-confetti": "^1.9.4",
     "clsx": "^2.1.1",
     "lucide-react": "^1.16.0",
