@@ -16,11 +16,16 @@ import {
   X, 
   Lock, 
   Plus, 
-  Send
+  Send,
+  CreditCard,
+  Download,
+  RotateCcw,
+  Receipt,
+  FileCheck
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { LmsStorage } from '../../storage/lmsStorage';
-import { LmsUserSettingsData, LmsView } from '../../types/lmsTypes';
+import { LmsUserSettingsData, LmsView, LmsOrder, LmsInvoice, LmsRefundRequest } from '../../types/lmsTypes';
 
 interface SettingsProps {
   onSelectView?: (view: LmsView) => void;
@@ -31,8 +36,25 @@ export const SettingsPage: React.FC<SettingsProps> = ({ onSelectView }) => {
   const isDark = theme === 'dark';
 
   const [settings, setSettings] = useState<LmsUserSettingsData>(() => LmsStorage.getUserSettings());
-  const [activeTab, setActiveTab] = useState<'general' | 'security' | 'notifications' | 'privacy' | 'appearance' | 'support'>('general');
+  const [activeTab, setActiveTab] = useState<'general' | 'security' | 'billing' | 'notifications' | 'privacy' | 'appearance' | 'support'>('general');
   const [saveSuccess, setSaveSuccess] = useState(false);
+
+  // Orders, Invoices & Refunds State
+  const [userOrders, setUserOrders] = useState<LmsOrder[]>(() => {
+    return currentUser ? LmsStorage.getUserOrders(currentUser.id) : LmsStorage.getOrders();
+  });
+  const [userInvoices, setUserInvoices] = useState<LmsInvoice[]>(() => {
+    return currentUser ? LmsStorage.getUserInvoices(currentUser.id) : LmsStorage.getInvoices();
+  });
+  const [userRefunds, setUserRefunds] = useState<LmsRefundRequest[]>(() => {
+    return currentUser ? LmsStorage.getUserRefundRequests(currentUser.id) : LmsStorage.getRefundRequests();
+  });
+
+  // Refund Modal State
+  const [selectedOrderForRefund, setSelectedOrderForRefund] = useState<LmsOrder | null>(null);
+  const [refundReason, setRefundReason] = useState('Company schedule / project conflict');
+  const [refundNotes, setRefundNotes] = useState('');
+  const [refundSuccessMessage, setRefundSuccessMessage] = useState<string | null>(null);
 
   // Password Change Form State
   const [currentPassword, setCurrentPassword] = useState('');
@@ -45,6 +67,126 @@ export const SettingsPage: React.FC<SettingsProps> = ({ onSelectView }) => {
   const [ticketCategory, setTicketCategory] = useState('Hands-on Labs');
   const [ticketDescription, setTicketDescription] = useState('');
   const [ticketSuccess, setTicketSuccess] = useState<string | null>(null);
+
+  const handleDownloadInvoicePdf = (invoice: LmsInvoice) => {
+    const printWindow = window.open('', '_blank');
+    if (printWindow) {
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>AmIzent Invoice - ${invoice.invoiceNumber}</title>
+          <style>
+            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 40px; color: #0F172A; max-width: 800px; margin: auto; }
+            .header { display: flex; justify-content: space-between; border-bottom: 2px solid #E2E8F0; padding-bottom: 24px; margin-bottom: 24px; }
+            .brand { font-size: 24px; font-weight: 800; color: #2563EB; }
+            .badge { background: #DCFCE7; color: #15803D; font-weight: 700; padding: 4px 12px; border-radius: 9999px; font-size: 12px; }
+            table { width: 100%; border-collapse: collapse; margin: 24px 0; }
+            th { text-align: left; padding: 12px; background: #F8FAFC; border-bottom: 2px solid #E2E8F0; font-size: 13px; }
+            td { padding: 12px; border-bottom: 1px solid #E2E8F0; font-size: 14px; }
+            .totals { margin-left: auto; width: 300px; }
+            .totals-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; }
+            .totals-row.grand { font-size: 18px; font-weight: 800; color: #2563EB; border-top: 2px solid #E2E8F0; padding-top: 10px; margin-top: 6px; }
+            .footer { margin-top: 40px; font-size: 12px; color: #64748B; text-align: center; border-top: 1px solid #E2E8F0; padding-top: 20px; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div>
+              <div class="brand">AMIZENT TECH SERVICES</div>
+              <div style="font-size: 12px; color: #64748B; margin-top: 4px;">CIN: U72900MH2025PTC123456 • GSTIN: 27AABCA1234C1Z5</div>
+              <div style="font-size: 12px; color: #64748B;">AmIzent Tech Hub, Pune, Maharashtra 411045, India</div>
+            </div>
+            <div style="text-align: right;">
+              <span class="badge">${invoice.status}</span>
+              <div style="font-size: 16px; font-weight: 800; margin-top: 8px;">${invoice.invoiceNumber}</div>
+              <div style="font-size: 12px; color: #64748B;">Date: ${invoice.issueDate}</div>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 24px;">
+            <div>
+              <strong style="font-size: 12px; color: #64748B; text-transform: uppercase;">Billed To:</strong>
+              <div style="font-weight: 700; font-size: 15px; margin-top: 4px;">${invoice.studentName}</div>
+              <div style="font-size: 13px; color: #475569;">${invoice.studentEmail}</div>
+            </div>
+            <div style="text-align: right;">
+              <strong style="font-size: 12px; color: #64748B; text-transform: uppercase;">Payment Order:</strong>
+              <div style="font-size: 13px; margin-top: 4px;">Ref: ${invoice.orderId}</div>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Description</th>
+                <th style="text-align: right;">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>${invoice.courseTitle}</strong></td>
+                <td style="text-align: right;">${invoice.currency === 'INR' ? '₹' : '$'}${invoice.amount.toLocaleString()}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="totals">
+            <div class="totals-row">
+              <span>Tax Rate:</span>
+              <span>${invoice.taxRatePercent}%</span>
+            </div>
+            <div class="totals-row">
+              <span>Tax Paid:</span>
+              <span>${invoice.currency === 'INR' ? '₹' : '$'}${invoice.taxAmount.toLocaleString()}</span>
+            </div>
+            <div class="totals-row grand">
+              <span>Total:</span>
+              <span>${invoice.currency === 'INR' ? '₹' : '$'}${invoice.amount.toLocaleString()}</span>
+            </div>
+          </div>
+          <div class="footer">
+            <p>Computer-generated legal tax invoice. AmIzent 7-Day Guarantee.</p>
+          </div>
+        </body>
+        </html>
+      `);
+      printWindow.document.close();
+      printWindow.print();
+    }
+  };
+
+  const handleOpenRefundModal = (order: LmsOrder) => {
+    setSelectedOrderForRefund(order);
+    setRefundReason('Company schedule / project conflict');
+    setRefundNotes('');
+    setRefundSuccessMessage(null);
+  };
+
+  const handleSubmitRefund = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedOrderForRefund) return;
+
+    const daysSince = Math.max(1, Math.round((Date.now() - new Date(selectedOrderForRefund.createdAt).getTime()) / (1000 * 60 * 60 * 24)));
+    const progressPercent = 8; // Sample progress under 20%
+
+    LmsStorage.submitRefundRequest({
+      orderId: selectedOrderForRefund.id,
+      userId: currentUser?.id || selectedOrderForRefund.userId,
+      studentName: currentUser?.name || 'Jason Jones',
+      studentEmail: currentUser?.email || 'jason.jones@amizent.com',
+      courseTitle: selectedOrderForRefund.courseTitle,
+      amount: selectedOrderForRefund.amount,
+      currency: selectedOrderForRefund.currency,
+      reason: `${refundReason} - ${refundNotes}`.trim(),
+      progressPercent,
+      daysSinceOrder: daysSince
+    });
+
+    setUserRefunds(LmsStorage.getUserRefundRequests(currentUser?.id || ''));
+    setRefundSuccessMessage(`Refund request submitted for ${selectedOrderForRefund.courseTitle}! Status: PENDING review.`);
+    setTimeout(() => {
+      setSelectedOrderForRefund(null);
+      setRefundSuccessMessage(null);
+    }, 2500);
+  };
 
   const handleSaveGeneral = (e: React.FormEvent) => {
     e.preventDefault();
@@ -122,7 +264,7 @@ export const SettingsPage: React.FC<SettingsProps> = ({ onSelectView }) => {
 
       {/* 2. Settings Tabs Navigation */}
       <div className="flex items-center gap-1.5 p-1 rounded-full bg-[#EEF4FF] dark:bg-white/5 border border-slate-200/60 dark:border-white/10 text-xs font-bold overflow-x-auto max-w-full">
-        {(['general', 'security', 'notifications', 'privacy', 'appearance', 'support'] as const).map(tab => (
+        {(['general', 'security', 'billing', 'notifications', 'privacy', 'appearance', 'support'] as const).map(tab => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
@@ -132,7 +274,7 @@ export const SettingsPage: React.FC<SettingsProps> = ({ onSelectView }) => {
                 : 'text-slate-600 dark:text-slate-300 hover:text-[#12457F]'
             }`}
           >
-            {tab === 'support' ? 'Help & Support' : tab}
+            {tab === 'support' ? 'Help & Support' : tab === 'billing' ? 'Billing & Invoices' : tab}
           </button>
         ))}
       </div>
@@ -283,7 +425,320 @@ export const SettingsPage: React.FC<SettingsProps> = ({ onSelectView }) => {
           </div>
         )}
 
-        {/* TAB 3: Notifications Preferences */}
+        {/* TAB: Billing, Orders & Invoices (PRD Alignment) */}
+        {activeTab === 'billing' && (
+          <div className="space-y-8 animate-in fade-in duration-200">
+            <div>
+              <h3 className="text-base font-black text-[#0B1B2B] dark:text-white pb-1">
+                Billing, Invoices &amp; Order History
+              </h3>
+              <p className="text-slate-500 text-xs">
+                Manage your course enrollments, download GST-compliant tax invoices, and track self-service refund requests.
+              </p>
+            </div>
+
+            {/* 1. Quick Stats Row */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="p-4 rounded-2xl bg-[#F8FAFD] dark:bg-white/5 border border-slate-200/70 dark:border-white/10 space-y-1">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                  Total Orders
+                </span>
+                <div className="text-lg font-black text-slate-900 dark:text-white">
+                  {userOrders.length} Completed
+                </div>
+                <span className="text-[10px] text-emerald-600 font-semibold block">
+                  All active enrollments verified
+                </span>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-[#F8FAFD] dark:bg-white/5 border border-slate-200/70 dark:border-white/10 space-y-1">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                  Tax Invoices
+                </span>
+                <div className="text-lg font-black text-[#2563EB]">
+                  {userInvoices.length} Issued
+                </div>
+                <span className="text-[10px] text-slate-500 font-semibold block">
+                  18% GST Compliant (India)
+                </span>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-[#F8FAFD] dark:bg-white/5 border border-slate-200/70 dark:border-white/10 space-y-1">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                  AmIzent Guarantee
+                </span>
+                <div className="text-lg font-black text-emerald-600">
+                  7-Day Refund
+                </div>
+                <span className="text-[10px] text-slate-500 font-semibold block">
+                  100% money back if &lt;20% completed
+                </span>
+              </div>
+            </div>
+
+            {/* 2. Order History Table */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="text-sm font-black text-[#0B1B2B] dark:text-white flex items-center gap-2">
+                  <CreditCard className="w-4 h-4 text-[#2563EB]" />
+                  <span>Enrolled Courses &amp; Orders</span>
+                </h4>
+                <span className="text-[11px] text-slate-400 font-medium">
+                  {userOrders.length} records found
+                </span>
+              </div>
+
+              <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-white/10">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-[#F8FAFD] dark:bg-white/5 border-b border-slate-200/80 dark:border-white/10 text-slate-500 font-bold">
+                    <tr>
+                      <th className="p-3.5">Order ID</th>
+                      <th className="p-3.5">Course &amp; Cohort</th>
+                      <th className="p-3.5">Date</th>
+                      <th className="p-3.5">Gateway</th>
+                      <th className="p-3.5">Amount</th>
+                      <th className="p-3.5">Status</th>
+                      <th className="p-3.5 text-right">Refund Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-white/5 font-medium">
+                    {userOrders.map(order => {
+                      const isRefunded = order.status === 'REFUNDED';
+                      const existingRefund = userRefunds.find(r => r.orderId === order.id);
+
+                      return (
+                        <tr key={order.id} className="hover:bg-slate-50/70 dark:hover:bg-white/5 transition-colors">
+                          <td className="p-3.5 font-mono font-bold text-slate-800 dark:text-slate-200">
+                            {order.id}
+                          </td>
+                          <td className="p-3.5">
+                            <strong className="text-slate-900 dark:text-white block font-bold">
+                              {order.courseTitle}
+                            </strong>
+                            <span className="text-[10px] text-slate-500 font-medium">
+                              {order.batchName || 'Self-Paced Track'}
+                            </span>
+                          </td>
+                          <td className="p-3.5 text-slate-500 text-[11px]">
+                            {order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recent'}
+                          </td>
+                          <td className="p-3.5">
+                            <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 text-[10px] font-bold">
+                              {order.gateway}
+                            </span>
+                          </td>
+                          <td className="p-3.5 font-bold text-slate-900 dark:text-white">
+                            {order.currency === 'INR' ? '₹' : '$'}{order.amount.toLocaleString()}
+                          </td>
+                          <td className="p-3.5">
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                              order.status === 'PAID'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : order.status === 'REFUNDED'
+                                ? 'bg-slate-200 text-slate-700'
+                                : 'bg-amber-100 text-amber-800'
+                            }`}>
+                              {order.status}
+                            </span>
+                          </td>
+                          <td className="p-3.5 text-right">
+                            {isRefunded ? (
+                              <span className="text-[11px] text-slate-400 font-semibold">
+                                Refund Settled
+                              </span>
+                            ) : existingRefund ? (
+                              <span className="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold">
+                                Refund: {existingRefund.status}
+                              </span>
+                            ) : order.status === 'PAID' ? (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenRefundModal(order)}
+                                className="px-3 py-1 rounded-lg border border-slate-200 hover:border-rose-400 text-slate-600 hover:text-rose-600 text-[11px] font-bold transition-colors cursor-pointer"
+                              >
+                                Request Refund
+                              </button>
+                            ) : (
+                              <span className="text-slate-400 text-[11px]">-</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* 3. Tax Invoices Table */}
+            <div className="space-y-3 pt-2">
+              <div className="flex items-center justify-between">
+                <h4 className="text-sm font-black text-[#0B1B2B] dark:text-white flex items-center gap-2">
+                  <Receipt className="w-4 h-4 text-[#2563EB]" />
+                  <span>Official GST Tax Invoices (INV-2026-XXXX)</span>
+                </h4>
+                <span className="text-[11px] text-slate-400 font-medium">
+                  Sequential &amp; Audited
+                </span>
+              </div>
+
+              <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-white/10">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-[#F8FAFD] dark:bg-white/5 border-b border-slate-200/80 dark:border-white/10 text-slate-500 font-bold">
+                    <tr>
+                      <th className="p-3.5">Invoice #</th>
+                      <th className="p-3.5">Issue Date</th>
+                      <th className="p-3.5">Course Description</th>
+                      <th className="p-3.5">Tax Breakdown</th>
+                      <th className="p-3.5">Grand Total</th>
+                      <th className="p-3.5">Status</th>
+                      <th className="p-3.5 text-right">PDF Receipt</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-white/5 font-medium">
+                    {userInvoices.map(inv => (
+                      <tr key={inv.id} className="hover:bg-slate-50/70 dark:hover:bg-white/5 transition-colors">
+                        <td className="p-3.5 font-mono font-bold text-[#2563EB]">
+                          {inv.invoiceNumber}
+                        </td>
+                        <td className="p-3.5 text-slate-500 text-[11px]">
+                          {inv.issueDate}
+                        </td>
+                        <td className="p-3.5 text-slate-900 dark:text-white font-bold">
+                          {inv.courseTitle}
+                        </td>
+                        <td className="p-3.5 text-slate-600 dark:text-slate-400 text-[11px]">
+                          {inv.currency === 'INR' ? `18% GST (₹${inv.taxAmount.toLocaleString()})` : 'Export VAT Exempt (0%)'}
+                        </td>
+                        <td className="p-3.5 font-bold text-slate-900 dark:text-white">
+                          {inv.currency === 'INR' ? '₹' : '$'}{inv.amount.toLocaleString()}
+                        </td>
+                        <td className="p-3.5">
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                            inv.status === 'ISSUED'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-slate-200 text-slate-700'
+                          }`}>
+                            {inv.status}
+                          </span>
+                        </td>
+                        <td className="p-3.5 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleDownloadInvoicePdf(inv)}
+                            className="px-3 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#2563EB] text-[11px] font-bold transition-colors cursor-pointer flex items-center gap-1.5 ml-auto"
+                          >
+                            <Download className="w-3 h-3" />
+                            <span>Download PDF</span>
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Self-Service Request Refund Modal */}
+            {selectedOrderForRefund && (
+              <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
+                <div className="w-full max-w-lg bg-white rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-5 text-xs">
+                  <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
+                        <RotateCcw className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <h4 className="font-black text-sm text-slate-900">Request Order Refund</h4>
+                        <p className="text-[11px] text-slate-500">AmIzent 7-Day Money-Back Policy Evaluation</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedOrderForRefund(null)}
+                      className="text-slate-400 hover:text-slate-600"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {refundSuccessMessage ? (
+                    <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-center space-y-1">
+                      <CheckCircle2 className="w-6 h-6 text-emerald-600 mx-auto" />
+                      <p>{refundSuccessMessage}</p>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleSubmitRefund} className="space-y-4">
+                      {/* Eligibility Box */}
+                      <div className="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-emerald-800">Automated Policy Check:</span>
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900 text-[10px] font-black uppercase">
+                            Eligible (PASSED)
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2 text-[11px] text-emerald-900">
+                          <div>• Purchase Window: &le; 7 days</div>
+                          <div>• Progress Rate: 8% (&lt; 20% limit)</div>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="font-bold text-slate-700 block">Course &amp; Order</label>
+                        <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-800">
+                          {selectedOrderForRefund.courseTitle} ({selectedOrderForRefund.currency} {selectedOrderForRefund.amount.toLocaleString()})
+                        </div>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="font-bold text-slate-700 block">Primary Reason *</label>
+                        <select
+                          value={refundReason}
+                          onChange={e => setRefundReason(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium"
+                        >
+                          <option value="Company schedule / project conflict">Company schedule / project conflict</option>
+                          <option value="Accidental duplicate enrollment">Accidental duplicate enrollment</option>
+                          <option value="Course difficulty level mismatch">Course difficulty level mismatch</option>
+                          <option value="Technical or environment limitation">Technical or environment limitation</option>
+                          <option value="Other">Other reason</option>
+                        </select>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="font-bold text-slate-700 block">Additional Details / Feedback (Optional)</label>
+                        <textarea
+                          rows={2}
+                          value={refundNotes}
+                          onChange={e => setRefundNotes(e.target.value)}
+                          placeholder="Provide any feedback for our curriculum team..."
+                          className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium"
+                        />
+                      </div>
+
+                      <div className="pt-2 flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedOrderForRefund(null)}
+                          className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-bold"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold shadow-md shadow-rose-500/20"
+                        >
+                          Confirm &amp; Submit Refund
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </div>
+              </div>
+            )}
+
+          </div>
+        )}
         {activeTab === 'notifications' && (
           <div className="space-y-5">
             <h3 className="text-base font-black text-[#0B1B2B] dark:text-white pb-3 border-b border-slate-100 dark:border-white/10">

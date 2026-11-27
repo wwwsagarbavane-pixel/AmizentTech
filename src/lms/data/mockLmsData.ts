@@ -16,7 +16,11 @@ import {
   LmsUserProfileData,
   LmsUserSettingsData,
   LmsWhatsAppGroup,
-  LmsAdminActivity
+  LmsAdminActivity,
+  LmsBatch,
+  LmsOrder,
+  LmsInvoice,
+  LmsRefundRequest
 } from '../types/lmsTypes';
 
 export const INITIAL_USERS: LmsUser[] = [
@@ -9787,6 +9791,231 @@ export const INITIAL_ADMIN_ACTIVITIES: LmsAdminActivity[] = [
     description: '24 corporate students enrolled into Zero-Trust Cloud & DevSecOps track.',
     timestamp: '2 days ago',
     adminName: 'Super Admin'
+  }
+];
+
+export const INITIAL_BATCHES: LmsBatch[] = [
+  {
+    id: 'batch_ai_1',
+    courseId: 'course_ai_agents',
+    batchName: 'Weekend Live Cohort (Batch 26-W)',
+    schedulePattern: 'Sat & Sun • 10:00 AM - 1:00 PM IST',
+    startDate: '2026-03-07',
+    endDate: '2026-05-16',
+    totalSeats: 30,
+    occupiedSeats: 22,
+    status: 'filling_fast'
+  },
+  {
+    id: 'batch_ai_2',
+    courseId: 'course_ai_agents',
+    batchName: 'Evening Fast-Track (Batch 26-E)',
+    schedulePattern: 'Mon, Wed, Fri • 8:00 PM - 10:00 PM IST',
+    startDate: '2026-03-16',
+    endDate: '2026-05-08',
+    totalSeats: 25,
+    occupiedSeats: 14,
+    status: 'open'
+  },
+  {
+    id: 'batch_cloud_1',
+    courseId: 'course_cloud_security',
+    batchName: 'Global DevSecOps Cohort (Batch 14-G)',
+    schedulePattern: 'Saturdays • 2:00 PM - 6:00 PM IST',
+    startDate: '2026-03-14',
+    endDate: '2026-05-30',
+    totalSeats: 35,
+    occupiedSeats: 31,
+    status: 'filling_fast'
+  },
+  {
+    id: 'batch_sap_1',
+    courseId: 'course_sap_s4hana',
+    batchName: 'Enterprise Clean-Core Sprint (Batch 09-E)',
+    schedulePattern: 'Sat & Sun • 4:00 PM - 7:00 PM IST',
+    startDate: '2026-03-21',
+    endDate: '2026-06-06',
+    totalSeats: 20,
+    occupiedSeats: 12,
+    status: 'open'
+  },
+  {
+    id: 'batch_snowflake_1',
+    courseId: 'course_snowflake_modelling_ai',
+    batchName: 'Data Architecture Cohort (Batch 05-D)',
+    schedulePattern: 'Tue & Thu • 7:30 PM - 9:30 PM IST',
+    startDate: '2026-03-10',
+    endDate: '2026-05-05',
+    totalSeats: 25,
+    occupiedSeats: 24,
+    status: 'filling_fast'
+  }
+];
+
+export const INITIAL_ORDERS: LmsOrder[] = [
+  {
+    id: 'ord_amz_2601',
+    userId: 'user_learner_ind',
+    courseId: 'course_ai_agents',
+    courseTitle: 'AI Engineering and Forward Deployed Engineering',
+    batchId: 'batch_ai_1',
+    batchName: 'Weekend Live Cohort (Batch 26-W)',
+    amount: 24999,
+    currency: 'INR',
+    status: 'PAID',
+    gateway: 'RAZORPAY',
+    couponCode: 'AMZ2026',
+    discountAmount: 5000,
+    taxAmount: 3813,
+    invoiceNumber: 'INV-2026-0101',
+    createdAt: '2026-02-20T14:32:00Z'
+  },
+  {
+    id: 'ord_amz_2602',
+    userId: 'user_learner_ind',
+    courseId: 'course_cloud_security',
+    courseTitle: 'Zero-Trust Cloud & DevSecOps Architecture',
+    amount: 18999,
+    currency: 'INR',
+    status: 'PAID',
+    gateway: 'RAZORPAY',
+    discountAmount: 0,
+    taxAmount: 2898,
+    invoiceNumber: 'INV-2026-0102',
+    createdAt: '2026-02-22T09:15:00Z'
+  },
+  {
+    id: 'ord_amz_2603',
+    userId: 'user_learner_corp',
+    courseId: 'course_sap_s4hana',
+    courseTitle: 'SAP S/4HANA Clean-Core Cloud Architecture',
+    batchId: 'batch_sap_1',
+    batchName: 'Enterprise Clean-Core Sprint (Batch 09-E)',
+    amount: 499,
+    currency: 'USD',
+    status: 'PAID',
+    gateway: 'STRIPE',
+    couponCode: 'WELCOME10',
+    discountAmount: 50,
+    taxAmount: 0,
+    invoiceNumber: 'INV-2026-0103',
+    createdAt: '2026-02-23T11:45:00Z'
+  },
+  {
+    id: 'ord_amz_2604',
+    userId: 'user_learner_corp',
+    courseId: 'course_snowflake_modelling_ai',
+    courseTitle: 'Snowflake Data Modelling and AI Architecture',
+    amount: 399,
+    currency: 'USD',
+    status: 'PAID',
+    gateway: 'STRIPE',
+    discountAmount: 0,
+    taxAmount: 0,
+    invoiceNumber: 'INV-2026-0104',
+    createdAt: '2026-02-24T16:20:00Z'
+  },
+  {
+    id: 'ord_amz_2605',
+    userId: 'user_learner_ind',
+    courseId: 'course_live_genai',
+    courseTitle: 'Enterprise Generative AI & Autonomous Agent Systems',
+    amount: 29999,
+    currency: 'INR',
+    status: 'PENDING',
+    gateway: 'RAZORPAY',
+    discountAmount: 3000,
+    taxAmount: 4118,
+    createdAt: '2026-02-27T08:10:00Z',
+    expiresAt: '2026-02-27T08:40:00Z'
+  }
+];
+
+export const INITIAL_INVOICES: LmsInvoice[] = [
+  {
+    id: 'inv_101',
+    invoiceNumber: 'INV-2026-0101',
+    orderId: 'ord_amz_2601',
+    userId: 'user_learner_ind',
+    studentName: 'Jason Jones',
+    studentEmail: 'jason.jones@amizent.com',
+    courseTitle: 'AI Engineering and Forward Deployed Engineering',
+    amount: 24999,
+    currency: 'INR',
+    taxRatePercent: 18,
+    taxAmount: 3813,
+    issueDate: '2026-02-20',
+    pdfUrl: '#invoice-2026-0101',
+    status: 'ISSUED'
+  },
+  {
+    id: 'inv_102',
+    invoiceNumber: 'INV-2026-0102',
+    orderId: 'ord_amz_2602',
+    userId: 'user_learner_ind',
+    studentName: 'Jason Jones',
+    studentEmail: 'jason.jones@amizent.com',
+    courseTitle: 'Zero-Trust Cloud & DevSecOps Architecture',
+    amount: 18999,
+    currency: 'INR',
+    taxRatePercent: 18,
+    taxAmount: 2898,
+    issueDate: '2026-02-22',
+    pdfUrl: '#invoice-2026-0102',
+    status: 'ISSUED'
+  },
+  {
+    id: 'inv_103',
+    invoiceNumber: 'INV-2026-0103',
+    orderId: 'ord_amz_2603',
+    userId: 'user_learner_corp',
+    studentName: 'Sophia Chen',
+    studentEmail: 'sophia.chen@apexglobal.com',
+    courseTitle: 'SAP S/4HANA Clean-Core Cloud Architecture',
+    amount: 499,
+    currency: 'USD',
+    taxRatePercent: 0,
+    taxAmount: 0,
+    issueDate: '2026-02-23',
+    pdfUrl: '#invoice-2026-0103',
+    status: 'ISSUED'
+  },
+  {
+    id: 'inv_104',
+    invoiceNumber: 'INV-2026-0104',
+    orderId: 'ord_amz_2604',
+    userId: 'user_learner_corp',
+    studentName: 'Sophia Chen',
+    studentEmail: 'sophia.chen@apexglobal.com',
+    courseTitle: 'Snowflake Data Modelling and AI Architecture',
+    amount: 399,
+    currency: 'USD',
+    taxRatePercent: 0,
+    taxAmount: 0,
+    issueDate: '2026-02-24',
+    pdfUrl: '#invoice-2026-0104',
+    status: 'ISSUED'
+  }
+];
+
+export const INITIAL_REFUNDS: LmsRefundRequest[] = [
+  {
+    id: 'ref_amz_01',
+    orderId: 'ord_amz_2602',
+    userId: 'user_learner_ind',
+    studentName: 'Jason Jones',
+    studentEmail: 'jason.jones@amizent.com',
+    courseTitle: 'Zero-Trust Cloud & DevSecOps Architecture',
+    amount: 18999,
+    currency: 'INR',
+    reason: 'Transferred by employer to an alternate cybersecurity cohort schedule.',
+    eligibilityCheck: {
+      daysSinceOrder: 5,
+      progressPercent: 8,
+      eligible: true
+    },
+    status: 'PENDING',
+    requestedAt: '2026-02-26T10:14:00Z'
   }
 ];
 

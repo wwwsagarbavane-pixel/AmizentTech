@@ -8,6 +8,7 @@ export type NavPage =
   | 'course_curriculum'
   | 'insights' 
   | 'contact'
+  | 'verify'
   | 'lms';
 
 export interface ServiceItem {

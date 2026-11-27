@@ -23,7 +23,9 @@ import {
   Building2,
   BarChart3,
   X,
-  Sparkles
+  Sparkles,
+  CreditCard,
+  RotateCcw
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { LmsView, LmsRole } from '../../types/lmsTypes';
@@ -101,6 +103,8 @@ export const LmsSidebar: React.FC<LmsSidebarProps> = ({
     { view: 'admin_whatsapp_groups' as LmsView, label: 'WhatsApp Groups', icon: MessageSquare },
     { view: 'admin_students' as LmsView, label: 'Students', icon: GraduationCap },
     { view: 'admin_enrollments' as LmsView, label: 'Enrollments', icon: FileCheck2 },
+    { view: 'admin_orders' as LmsView, label: 'Orders & Billing', icon: CreditCard },
+    { view: 'admin_refunds' as LmsView, label: 'Refunds Queue', icon: RotateCcw },
     { view: 'admin_settings' as LmsView, label: 'Settings', icon: Settings }
   ];
 

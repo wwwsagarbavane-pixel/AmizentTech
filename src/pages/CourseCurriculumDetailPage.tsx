@@ -22,10 +22,12 @@ import {
   Bookmark,
   Calendar,
   Video,
-  Lock
+  Lock,
+  ArrowRight
 } from 'lucide-react';
 import { LmsStorage } from '../lms/storage/lmsStorage';
-import { LmsCourse, LmsModule, LmsLesson } from '../lms/types/lmsTypes';
+import { LmsCourse, LmsModule, LmsLesson, LmsBatch } from '../lms/types/lmsTypes';
+import { CheckoutModal } from '../lms/components/checkout/CheckoutModal';
 
 interface CourseCurriculumDetailPageProps {
   courseId: string;
@@ -78,6 +80,41 @@ export const CourseCurriculumDetailPage: React.FC<CourseCurriculumDetailPageProp
   const [isSubmittingSeminar, setIsSubmittingSeminar] = useState(false);
   const [seminarBooked, setSeminarBooked] = useState(false);
 
+  // Checkout Modal State & Batch Integration
+  const [showCheckoutModal, setShowCheckoutModal] = useState(false);
+  const [selectedBatchForCheckout, setSelectedBatchForCheckout] = useState<string | undefined>();
+  const [webinarReserved, setWebinarReserved] = useState(false);
+
+  // Batches for this course
+  const courseBatches = useMemo(() => {
+    const list = LmsStorage.getBatchesByCourseId(course?.id || '');
+    if (list.length > 0) return list;
+    return [
+      {
+        id: `batch_${course?.id || 'cur'}_w`,
+        courseId: course?.id || '',
+        batchName: 'Weekend Live Cohort (Batch 26-W)',
+        schedulePattern: 'Sat & Sun • 10:00 AM - 1:00 PM IST',
+        startDate: '2026-03-07',
+        endDate: '2026-05-16',
+        totalSeats: 30,
+        occupiedSeats: 22,
+        status: 'filling_fast' as const
+      },
+      {
+        id: `batch_${course?.id || 'cur'}_e`,
+        courseId: course?.id || '',
+        batchName: 'Evening Fast-Track (Batch 26-E)',
+        schedulePattern: 'Mon, Wed, Fri • 8:00 PM - 10:00 PM IST',
+        startDate: '2026-03-16',
+        endDate: '2026-05-08',
+        totalSeats: 25,
+        occupiedSeats: 14,
+        status: 'open' as const
+      }
+    ];
+  }, [course?.id]);
+
   if (!course) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center p-8 text-center bg-[#F8FAFC]">
@@ -120,19 +157,11 @@ export const CourseCurriculumDetailPage: React.FC<CourseCurriculumDetailPageProp
     setExpandedModules(updated);
   };
 
-  const handleEnrollClick = () => {
-    if (onEnroll) {
-      onEnroll(course.id);
-    } else {
-      // Auto enroll via storage
-      const currentUser = LmsStorage.getCurrentUser();
-      if (currentUser) {
-        LmsStorage.enrollUserInCourse(currentUser.id, course.id);
-        alert(`Successfully enrolled in ${course.title}!`);
-      } else {
-        window.location.hash = '#/lms';
-      }
+  const handleEnrollClick = (batchId?: string | React.MouseEvent) => {
+    if (typeof batchId === 'string') {
+      setSelectedBatchForCheckout(batchId);
     }
+    setShowCheckoutModal(true);
   };
 
   const handleScheduleSeminar = (e: React.FormEvent) => {
@@ -333,6 +362,151 @@ export const CourseCurriculumDetailPage: React.FC<CourseCurriculumDetailPageProp
               </div>
             </div>
 
+          </div>
+        </div>
+
+        {/* ========================================================================= */}
+        {/* SECTION A.2: LIVE COHORT BATCHES & DEMO WEBINAR BANNER (NEW PRD ALIGNMENT) */}
+        {/* ========================================================================= */}
+        <div className="space-y-4">
+          {/* 1. Free Demo Webinar Banner */}
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-900 via-indigo-950 to-slate-900 p-6 sm:p-7 text-white shadow-xl border border-blue-500/20">
+            <div className="absolute top-0 right-0 -mt-10 -mr-10 w-48 h-48 bg-blue-500/20 rounded-full blur-3xl pointer-events-none" />
+            <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <span className="px-2.5 py-0.5 rounded-full bg-blue-500/30 text-blue-200 border border-blue-400/30 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5">
+                    <Video className="w-3 h-3 text-blue-300" />
+                    <span>Free Live Demo Webinar</span>
+                  </span>
+                  <span className="text-[11px] text-amber-300 font-bold">
+                    • Saturday 6:00 PM - 7:30 PM IST
+                  </span>
+                </div>
+                <h3 className="text-base sm:text-lg font-black tracking-tight text-white">
+                  Join Free Masterclass: Live Lab Architecture &amp; System Walkthrough
+                </h3>
+                <p className="text-xs text-slate-300 font-normal max-w-2xl">
+                  Get a first-hand look at the live mentor lab setup, curriculum milestones, and industry interview preparation. Live Q&amp;A included.
+                </p>
+              </div>
+
+              <div className="shrink-0 flex items-center gap-3">
+                {webinarReserved ? (
+                  <div className="px-5 py-2.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                    <span>Seat Confirmed • Calendar Link Sent</span>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWebinarReserved(true);
+                      LmsStorage.addScheduledSeminar({
+                        courseId: course.id,
+                        courseTitle: course.title,
+                        studentName: LmsStorage.getCurrentUser()?.name || 'Guest Learner',
+                        email: LmsStorage.getCurrentUser()?.email || 'learner@amizent.com',
+                        phone: '+91 98765 43210',
+                        sessionType: 'webinar',
+                        scheduledSlot: 'Upcoming Saturday 6:00 PM IST'
+                      });
+                    }}
+                    className="px-6 py-3 rounded-full bg-blue-500 hover:bg-blue-400 text-white font-bold text-xs sm:text-sm shadow-lg shadow-blue-500/30 transition-all cursor-pointer flex items-center gap-2 active:scale-98"
+                  >
+                    <Calendar className="w-4 h-4" />
+                    <span>Reserve Free Seat (1-Click)</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* 2. Live Cohort Batches Card */}
+          <div className="bg-white rounded-[32px] sm:rounded-[36px] border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+              <div>
+                <span className="text-[10px] font-black uppercase text-[#2563EB] tracking-wider block">
+                  Interactive Cohorts
+                </span>
+                <h3 className="text-lg sm:text-xl font-black text-[#0F172A] tracking-tight mt-0.5">
+                  Upcoming Live Batches &amp; Seats Status
+                </h3>
+                <p className="text-xs text-slate-500 font-medium mt-0.5">
+                  Small batch sizes (max 30 seats) with dedicated doubt clearing and mock interviews.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 text-xs font-bold text-slate-600 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-200/60 self-start sm:self-auto">
+                <Users className="w-3.5 h-3.5 text-[#2563EB]" />
+                <span>Next Cohort Starts March 2026</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {courseBatches.map(batch => {
+                const seatsLeft = Math.max(1, batch.totalSeats - batch.occupiedSeats);
+                const percentFull = Math.round((batch.occupiedSeats / batch.totalSeats) * 100);
+
+                return (
+                  <div
+                    key={batch.id}
+                    className="p-5 rounded-2xl border border-slate-200/80 bg-[#F9FBFE] hover:bg-white hover:border-blue-300 transition-all duration-200 shadow-2xs space-y-4 flex flex-col justify-between"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-sm text-[#0F172A]">
+                          {batch.batchName}
+                        </span>
+                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                          batch.status === 'filling_fast'
+                            ? 'bg-amber-100 text-amber-800 border border-amber-200/80'
+                            : 'bg-emerald-100 text-emerald-800 border border-emerald-200/80'
+                        }`}>
+                          {seatsLeft} Seats Left
+                        </span>
+                      </div>
+
+                      <div className="space-y-1 text-xs text-slate-600">
+                        <div className="flex items-center gap-2 font-medium">
+                          <Calendar className="w-3.5 h-3.5 text-[#2563EB]" />
+                          <span>Starts: <strong className="text-slate-800">{batch.startDate}</strong></span>
+                        </div>
+                        <div className="flex items-center gap-2 font-medium">
+                          <Clock className="w-3.5 h-3.5 text-[#2563EB]" />
+                          <span>Timing: <strong className="text-slate-800">{batch.schedulePattern}</strong></span>
+                        </div>
+                      </div>
+
+                      {/* Seat Occupancy Progress Bar */}
+                      <div className="space-y-1 pt-1">
+                        <div className="flex justify-between text-[10px] font-bold text-slate-500">
+                          <span>Cohort Fill Status:</span>
+                          <span>{batch.occupiedSeats} / {batch.totalSeats} seats filled ({percentFull}%)</span>
+                        </div>
+                        <div className="w-full h-2 rounded-full bg-slate-200/80 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all duration-500 ${
+                              percentFull > 80 ? 'bg-amber-500' : 'bg-[#2563EB]'
+                            }`}
+                            style={{ width: `${percentFull}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleEnrollClick(batch.id)}
+                      className="w-full py-2.5 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-[#2563EB] text-[#2563EB] font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-2xs"
+                    >
+                      <span>Lock Seat in this Batch</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
 
@@ -837,6 +1011,25 @@ export const CourseCurriculumDetailPage: React.FC<CourseCurriculumDetailPageProp
 
           </div>
         </div>
+      )}
+
+      {/* AmIzent Enterprise Checkout Modal */}
+      {showCheckoutModal && (
+        <CheckoutModal
+          course={course}
+          isOpen={showCheckoutModal}
+          initialBatchId={selectedBatchForCheckout}
+          onClose={() => {
+            setShowCheckoutModal(false);
+            setSelectedBatchForCheckout(undefined);
+          }}
+          onSuccess={(order) => {
+            setShowCheckoutModal(false);
+            if (onEnroll) {
+              onEnroll(course.id);
+            }
+          }}
+        />
       )}
 
     </div>

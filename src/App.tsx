@@ -12,6 +12,7 @@ import { IndustriesPage } from './pages/IndustriesPage';
 import { LearningPage } from './pages/LearningPage';
 import { InsightsPage } from './pages/InsightsPage';
 import { ContactPage } from './pages/ContactPage';
+import { CertificateVerifyPage } from './pages/CertificateVerifyPage';
 import { LmsApp } from './lms/LmsApp';
 import { AppLoadingSplash } from './components/common/AppLoadingSplash';
 
@@ -36,9 +37,11 @@ export const App: React.FC = () => {
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash.replace('#/', '').replace('#', '');
-      const validPages: NavPage[] = ['home', 'about', 'services', 'solutions', 'industries', 'learning', 'insights', 'contact', 'lms'];
+      const validPages: NavPage[] = ['home', 'about', 'services', 'solutions', 'industries', 'learning', 'insights', 'contact', 'verify', 'lms'];
       if (validPages.includes(hash as NavPage)) {
         setCurrentPage(hash as NavPage);
+      } else if (hash.startsWith('verify')) {
+        setCurrentPage('verify');
       } else if (hash.startsWith('learn') || hash.includes('dashboard')) {
         setCurrentPage('lms');
       }
@@ -164,6 +167,12 @@ export const App: React.FC = () => {
           <ContactPage
             onNavigate={navigateTo}
             initialServiceInterest={selectedServiceId ? 'Technology Upskilling' : undefined}
+          />
+        )}
+
+        {currentPage === 'verify' && (
+          <CertificateVerifyPage
+            onNavigateHome={() => navigateTo('home')}
           />
         )}
       </main>

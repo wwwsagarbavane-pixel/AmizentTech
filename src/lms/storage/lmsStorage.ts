@@ -17,7 +17,11 @@ import {
   LmsUserProfileData,
   LmsUserSettingsData,
   LmsWhatsAppGroup,
-  LmsAdminActivity
+  LmsAdminActivity,
+  LmsBatch,
+  LmsOrder,
+  LmsInvoice,
+  LmsRefundRequest
 } from '../types/lmsTypes';
 
 import {
@@ -38,7 +42,11 @@ import {
   INITIAL_USER_PROFILE,
   INITIAL_USER_SETTINGS,
   INITIAL_WHATSAPP_GROUPS,
-  INITIAL_ADMIN_ACTIVITIES
+  INITIAL_ADMIN_ACTIVITIES,
+  INITIAL_BATCHES,
+  INITIAL_ORDERS,
+  INITIAL_INVOICES,
+  INITIAL_REFUNDS
 } from '../data/mockLmsData';
 
 const STORAGE_KEYS = {
@@ -62,7 +70,11 @@ const STORAGE_KEYS = {
   THEME: 'amizent_lms_theme',
   WHATSAPP_GROUPS: 'amizent_lms_whatsapp_groups',
   ADMIN_ACTIVITIES: 'amizent_lms_admin_activities',
-  SEMINAR_BOOKINGS: 'amizent_lms_seminar_bookings'
+  SEMINAR_BOOKINGS: 'amizent_lms_seminar_bookings',
+  BATCHES: 'amizent_lms_batches',
+  ORDERS: 'amizent_lms_orders',
+  INVOICES: 'amizent_lms_invoices',
+  REFUNDS: 'amizent_lms_refunds'
 };
 
 function safeGet<T>(key: string, fallback: T): T {
@@ -535,5 +547,268 @@ export const LmsStorage = {
 
   setTheme(_theme: 'light' | 'dark'): void {
     safeSet(STORAGE_KEYS.THEME, 'light');
+  },
+
+  // ==========================================
+  // Batches, Orders, Invoices & Refunds (Backend PRD Alignment)
+  // ==========================================
+
+  // Batches
+  getBatches(): LmsBatch[] {
+    return safeGet<LmsBatch[]>(STORAGE_KEYS.BATCHES, INITIAL_BATCHES);
+  },
+
+  getBatchesByCourseId(courseId: string): LmsBatch[] {
+    const batches = this.getBatches();
+    return batches.filter(b => b.courseId === courseId);
+  },
+
+  // Orders
+  getOrders(): LmsOrder[] {
+    return safeGet<LmsOrder[]>(STORAGE_KEYS.ORDERS, INITIAL_ORDERS);
+  },
+
+  getUserOrders(userId: string): LmsOrder[] {
+    const orders = this.getOrders();
+    return orders.filter(o => o.userId === userId);
+  },
+
+  createOrder(orderData: Omit<LmsOrder, 'id' | 'createdAt'>): LmsOrder {
+    const orders = this.getOrders();
+    const newOrder: LmsOrder = {
+      ...orderData,
+      id: `ord_amz_${Date.now()}`,
+      createdAt: new Date().toISOString()
+    };
+    orders.unshift(newOrder);
+    safeSet(STORAGE_KEYS.ORDERS, orders);
+
+    this.addAdminActivity({
+      id: `act_${Date.now()}`,
+      type: 'student_enrolled',
+      title: 'New Course Order Created',
+      description: `Order ${newOrder.id} (${newOrder.currency} ${newOrder.amount.toLocaleString()}) created via ${newOrder.gateway} for ${newOrder.courseTitle}.`,
+      timestamp: 'Just now',
+      adminName: 'Payment Gateway'
+    });
+
+    return newOrder;
+  },
+
+  updateOrderStatus(orderId: string, status: LmsOrder['status']): void {
+    const orders = this.getOrders();
+    const order = orders.find(o => o.id === orderId);
+    if (order) {
+      order.status = status;
+      safeSet(STORAGE_KEYS.ORDERS, orders);
+    }
+  },
+
+  // Invoices
+  getInvoices(): LmsInvoice[] {
+    return safeGet<LmsInvoice[]>(STORAGE_KEYS.INVOICES, INITIAL_INVOICES);
+  },
+
+  getUserInvoices(userId: string): LmsInvoice[] {
+    const invoices = this.getInvoices();
+    return invoices.filter(inv => inv.userId === userId);
+  },
+
+  createInvoice(data: {
+    orderId: string;
+    userId: string;
+    studentName: string;
+    studentEmail: string;
+    courseTitle: string;
+    amount: number;
+    currency: 'INR' | 'USD';
+    taxRatePercent: number;
+    taxAmount: number;
+  }): LmsInvoice {
+    const invoices = this.getInvoices();
+    const nextSeq = 101 + invoices.length;
+    const invoiceNumber = `INV-2026-0${nextSeq}`;
+
+    const newInvoice: LmsInvoice = {
+      id: `inv_${Date.now()}`,
+      invoiceNumber,
+      orderId: data.orderId,
+      userId: data.userId,
+      studentName: data.studentName,
+      studentEmail: data.studentEmail,
+      courseTitle: data.courseTitle,
+      amount: data.amount,
+      currency: data.currency,
+      taxRatePercent: data.taxRatePercent,
+      taxAmount: data.taxAmount,
+      issueDate: new Date().toISOString().split('T')[0],
+      pdfUrl: `#invoice-2026-0${nextSeq}`,
+      status: 'ISSUED'
+    };
+
+    invoices.unshift(newInvoice);
+    safeSet(STORAGE_KEYS.INVOICES, invoices);
+
+    // Also update order with invoiceNumber
+    const orders = this.getOrders();
+    const order = orders.find(o => o.id === data.orderId);
+    if (order) {
+      order.invoiceNumber = invoiceNumber;
+      safeSet(STORAGE_KEYS.ORDERS, orders);
+    }
+
+    return newInvoice;
+  },
+
+  // Refunds
+  getRefundRequests(): LmsRefundRequest[] {
+    return safeGet<LmsRefundRequest[]>(STORAGE_KEYS.REFUNDS, INITIAL_REFUNDS);
+  },
+
+  getUserRefundRequests(userId: string): LmsRefundRequest[] {
+    const refunds = this.getRefundRequests();
+    return refunds.filter(r => r.userId === userId);
+  },
+
+  submitRefundRequest(params: {
+    orderId: string;
+    userId: string;
+    studentName: string;
+    studentEmail: string;
+    courseTitle: string;
+    amount: number;
+    currency: 'INR' | 'USD';
+    reason: string;
+    progressPercent: number;
+    daysSinceOrder: number;
+  }): LmsRefundRequest {
+    const refunds = this.getRefundRequests();
+    const isEligible = params.daysSinceOrder <= 7 && params.progressPercent < 20;
+
+    const newRefund: LmsRefundRequest = {
+      id: `ref_amz_${Date.now()}`,
+      orderId: params.orderId,
+      userId: params.userId,
+      studentName: params.studentName,
+      studentEmail: params.studentEmail,
+      courseTitle: params.courseTitle,
+      amount: params.amount,
+      currency: params.currency,
+      reason: params.reason,
+      eligibilityCheck: {
+        daysSinceOrder: params.daysSinceOrder,
+        progressPercent: params.progressPercent,
+        eligible: isEligible
+      },
+      status: 'PENDING',
+      requestedAt: new Date().toISOString()
+    };
+
+    refunds.unshift(newRefund);
+    safeSet(STORAGE_KEYS.REFUNDS, refunds);
+
+    this.addAdminActivity({
+      id: `act_${Date.now()}`,
+      type: 'course_updated',
+      title: 'Refund Request Received',
+      description: `${params.studentName} requested refund for ${params.courseTitle} (${params.currency} ${params.amount.toLocaleString()}). Eligibility: ${isEligible ? 'PASSED' : 'MANUAL REVIEW REQUIRED'}.`,
+      timestamp: 'Just now',
+      adminName: 'Billing Desk'
+    });
+
+    return newRefund;
+  },
+
+  approveRefund(refundId: string): void {
+    const refunds = this.getRefundRequests();
+    const refund = refunds.find(r => r.id === refundId);
+    if (refund) {
+      refund.status = 'APPROVED';
+      refund.resolvedAt = new Date().toISOString();
+      refund.creditNoteNumber = `CN-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+      safeSet(STORAGE_KEYS.REFUNDS, refunds);
+
+      // Update order status to REFUNDED
+      this.updateOrderStatus(refund.orderId, 'REFUNDED');
+
+      // Update invoice status to REFUNDED
+      const invoices = this.getInvoices();
+      const invoice = invoices.find(inv => inv.orderId === refund.orderId);
+      if (invoice) {
+        invoice.status = 'REFUNDED';
+        safeSet(STORAGE_KEYS.INVOICES, invoices);
+      }
+
+      this.addAdminActivity({
+        id: `act_${Date.now()}`,
+        type: 'course_updated',
+        title: 'Refund Approved',
+        description: `Refund for ${refund.studentName} (${refund.currency} ${refund.amount}) approved. Credit Note ${refund.creditNoteNumber} issued.`,
+        timestamp: 'Just now',
+        adminName: 'Finance Admin'
+      });
+    }
+  },
+
+  rejectRefund(refundId: string, _adminNote?: string): void {
+    const refunds = this.getRefundRequests();
+    const refund = refunds.find(r => r.id === refundId);
+    if (refund) {
+      refund.status = 'REJECTED';
+      refund.resolvedAt = new Date().toISOString();
+      safeSet(STORAGE_KEYS.REFUNDS, refunds);
+
+      this.addAdminActivity({
+        id: `act_${Date.now()}`,
+        type: 'course_updated',
+        title: 'Refund Request Declined',
+        description: `Refund request for order ${refund.orderId} was declined in accordance with the 7-day / <20% completion policy.`,
+        timestamp: 'Just now',
+        adminName: 'Finance Admin'
+      });
+    }
+  },
+
+  // Coupons
+  validateCoupon(code: string, amount: number, currency: 'INR' | 'USD'): {
+    valid: boolean;
+    discountAmount: number;
+    finalAmount: number;
+    message: string;
+  } {
+    const cleanCode = code.trim().toUpperCase();
+    if (cleanCode === 'WELCOME10') {
+      const discount = Math.round(amount * 0.10);
+      return {
+        valid: true,
+        discountAmount: discount,
+        finalAmount: amount - discount,
+        message: 'WELCOME10 applied: 10% Instant Discount!'
+      };
+    }
+    if (cleanCode === 'AMZ2026') {
+      const discount = currency === 'INR' ? Math.min(5000, Math.round(amount * 0.20)) : Math.min(50, Math.round(amount * 0.20));
+      return {
+        valid: true,
+        discountAmount: discount,
+        finalAmount: amount - discount,
+        message: `AMZ2026 applied: ${currency === 'INR' ? '₹' : '$'}${discount.toLocaleString()} Launch Discount!`
+      };
+    }
+    if (cleanCode === 'EARLYBIRD') {
+      const discount = Math.round(amount * 0.15);
+      return {
+        valid: true,
+        discountAmount: discount,
+        finalAmount: amount - discount,
+        message: 'EARLYBIRD applied: 15% Early Cohort Discount!'
+      };
+    }
+    return {
+      valid: false,
+      discountAmount: 0,
+      finalAmount: amount,
+      message: 'Invalid or expired coupon code. Try WELCOME10 or AMZ2026.'
+    };
   }
 };

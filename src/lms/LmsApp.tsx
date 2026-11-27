@@ -35,6 +35,7 @@ import { AdminCourseEditorPage } from './portals/admin/AdminCourseEditorPage';
 import { AdminWhatsAppGroupsPage } from './portals/admin/AdminWhatsAppGroupsPage';
 import { AdminStudentsPage } from './portals/admin/AdminStudentsPage';
 import { AdminEnrollmentsPage } from './portals/admin/AdminEnrollmentsPage';
+import { AdminOrdersPage } from './portals/admin/AdminOrdersPage';
 import { AdminSettingsPage } from './portals/admin/AdminSettingsPage';
 import { OrgDashboard } from './portals/organization/OrgDashboard';
 import { CourseCurriculumDetailPage } from '../pages/CourseCurriculumDetailPage';
@@ -328,6 +329,14 @@ const LmsAppInner: React.FC<LmsAppInnerProps> = ({ onExitLms }) => {
 
           {currentView === 'admin_enrollments' && (
             <AdminEnrollmentsPage />
+          )}
+
+          {currentView === 'admin_orders' && (
+            <AdminOrdersPage initialTab="orders" />
+          )}
+
+          {currentView === 'admin_refunds' && (
+            <AdminOrdersPage initialTab="refunds" />
           )}
 
           {currentView === 'admin_settings' && (

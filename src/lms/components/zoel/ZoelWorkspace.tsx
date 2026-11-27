@@ -72,7 +72,7 @@ import {
   WebLlmModelId
 } from '../../services/webLlmService';
 import { ZoelMarkdown } from './ZoelMarkdown';
-import { ZoelPureParticleHologram } from './ZoelPureParticleHologram';
+import { ZoelParticleHologram } from './ZoelParticleHologram';
 
 export interface ZoelWorkspaceProps {
   mode: 'page' | 'drawer' | 'landing';
@@ -91,8 +91,8 @@ const ZoelSapphireOrb: React.FC<{
   status?: 'idle' | 'listening' | 'thinking' | 'speaking';
 }> = ({ size = 'md', status = 'idle' }) => {
   return (
-    <div className="relative flex items-center justify-center select-none py-2">
-      <ZoelPureParticleHologram
+    <div className="relative w-full max-w-sm mx-auto flex items-center justify-center select-none py-1">
+      <ZoelParticleHologram
         size={size}
         status={status}
       />
@@ -1163,26 +1163,29 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
 
       {/* GEMINI LIVE / CHATGPT VOICE IMMERSIVE CANVAS */}
       {isVoiceCallMode && voiceVisualMode === 'immersive' ? (
-        <div className="relative z-20 flex-1 flex flex-col justify-between overflow-hidden bg-white text-[#172B4D] p-5 sm:p-7 select-none animate-in fade-in duration-300">
+        <div className="relative z-20 flex-1 flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#091D34] via-[#0E2F54] to-[#07172A] text-white p-5 sm:p-7 select-none animate-in fade-in duration-300">
           {/* Subtle clean ambient background */}
-          <div className="pointer-events-none absolute -top-24 -left-20 w-80 h-80 rounded-full bg-sky-100/60 blur-[95px]" />
-          <div className="pointer-events-none absolute -bottom-24 -right-20 w-96 h-96 rounded-full bg-blue-100/50 blur-[100px]" />
+          <div className="pointer-events-none absolute -top-24 -left-20 w-80 h-80 rounded-full bg-sky-500/10 blur-[95px]" />
+          <div className="pointer-events-none absolute -bottom-24 -right-20 w-96 h-96 rounded-full bg-blue-500/15 blur-[100px]" />
 
           {/* Minimal Clean Top Bar */}
           <div className="relative z-10 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-[#12457F]/10 border border-[#12457F]/15 flex items-center justify-center text-[#12457F]">
-                <Sparkles className="w-4 h-4" />
+              <div className="w-8 h-8 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-white">
+                <Sparkles className="w-4 h-4 text-sky-300" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-black tracking-tight text-[#12457F]">ZOEL LIVE</span>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-700 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
-                    <span>Live Call</span>
+                  <span className="text-sm font-black tracking-tight text-white">ZOEL LIVE</span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-[10px] font-bold text-emerald-300 flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                    <span>Two-Way Call</span>
+                  </span>
+                  <span className="hidden sm:inline px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/30 text-[10px] font-semibold text-sky-200">
+                    Male Voice
                   </span>
                 </div>
-                <span className="text-[10px] text-[#64748B] font-semibold">Hands-Free Conversational Voice</span>
+                <span className="text-[10px] text-sky-200/70 font-semibold">Hands-Free Conversational Voice</span>
               </div>
             </div>
 
@@ -1191,106 +1194,95 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
                 type="button"
                 onClick={() => setVoiceVisualMode('docked')}
                 title="View full chat & course history"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-semibold text-[#12457F] transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold text-white transition-all cursor-pointer backdrop-blur-md"
               >
-                <MessageSquare className="w-3.5 h-3.5 text-[#1E75E8]" />
+                <MessageSquare className="w-3.5 h-3.5 text-sky-300" />
                 <span className="hidden sm:inline">Show Chat</span>
               </button>
               <button
                 type="button"
                 onClick={endVoiceCallMode}
                 title="End Call"
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 flex items-center justify-center transition-all cursor-pointer"
+                className="w-8 h-8 rounded-full bg-rose-500/20 hover:bg-rose-500/40 text-rose-300 border border-rose-400/30 flex items-center justify-center transition-all cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          {/* Center Hologram Floating in Clean Space */}
-          <div className="relative z-10 flex-1 flex flex-col items-center justify-center my-auto py-3 space-y-4">
-            <div className="relative flex items-center justify-center">
-              {/* Pulsing Ripple Aura */}
-              {(voiceCallStatus === 'listening' || voiceCallStatus === 'speaking') && (
-                <>
-                  <div className="absolute w-72 h-72 sm:w-80 sm:h-80 rounded-full border border-sky-400/30 animate-wave-pulse" />
-                  <div className="absolute w-84 h-84 sm:w-96 sm:h-96 rounded-full border border-amber-400/20 animate-wave-pulse [animation-delay:0.8s]" />
-                </>
-              )}
-
-              {/* Pure Golden Particle Hologram Core */}
-              <div className="relative z-10 flex items-center justify-center">
-                <ZoelPureParticleHologram
-                  size={mode === 'drawer' ? 'md' : 'lg'}
-                  status={voiceCallStatus}
-                />
-              </div>
+          {/* Center 3D Particle Hologram */}
+          <div className="relative z-10 flex-1 flex flex-col items-center justify-center my-auto py-2 space-y-4">
+            <div className="relative w-full max-w-sm mx-auto flex items-center justify-center">
+              <ZoelParticleHologram
+                size={mode === 'drawer' ? 'md' : 'lg'}
+                status={voiceCallStatus}
+              />
             </div>
 
             {/* 5-Bar Equalizer Audio Visualizer */}
             <div className="flex items-center gap-1.5 h-8">
-              <span className={`w-1 rounded-full bg-[#1E75E8] transition-all ${voiceCallStatus === 'speaking' ? 'animate-voice-bar-1' : voiceCallStatus === 'listening' ? 'animate-voice-bar-2' : 'h-1 opacity-30'}`} />
-              <span className={`w-1 rounded-full bg-[#1E75E8] transition-all ${voiceCallStatus === 'speaking' ? 'animate-voice-bar-2' : voiceCallStatus === 'listening' ? 'animate-voice-bar-3' : 'h-1 opacity-30'}`} />
-              <span className={`w-1 rounded-full bg-[#38BDF8] transition-all ${voiceCallStatus === 'speaking' ? 'animate-voice-bar-3' : voiceCallStatus === 'listening' ? 'animate-voice-bar-4' : 'h-1 opacity-30'}`} />
-              <span className={`w-1 rounded-full bg-[#1E75E8] transition-all ${voiceCallStatus === 'speaking' ? 'animate-voice-bar-4' : voiceCallStatus === 'listening' ? 'animate-voice-bar-5' : 'h-1 opacity-30'}`} />
-              <span className={`w-1 rounded-full bg-[#1E75E8] transition-all ${voiceCallStatus === 'speaking' ? 'animate-voice-bar-5' : voiceCallStatus === 'listening' ? 'animate-voice-bar-1' : 'h-1 opacity-30'}`} />
+              <span className={`w-1 rounded-full bg-sky-400 transition-all ${voiceCallStatus === 'speaking' ? 'animate-voice-bar-1' : voiceCallStatus === 'listening' ? 'animate-voice-bar-2' : 'h-1 opacity-30'}`} />
+              <span className={`w-1 rounded-full bg-sky-300 transition-all ${voiceCallStatus === 'speaking' ? 'animate-voice-bar-2' : voiceCallStatus === 'listening' ? 'animate-voice-bar-3' : 'h-1 opacity-30'}`} />
+              <span className={`w-1 rounded-full bg-white transition-all ${voiceCallStatus === 'speaking' ? 'animate-voice-bar-3' : voiceCallStatus === 'listening' ? 'animate-voice-bar-4' : 'h-1 opacity-30'}`} />
+              <span className={`w-1 rounded-full bg-sky-300 transition-all ${voiceCallStatus === 'speaking' ? 'animate-voice-bar-4' : voiceCallStatus === 'listening' ? 'animate-voice-bar-5' : 'h-1 opacity-30'}`} />
+              <span className={`w-1 rounded-full bg-sky-400 transition-all ${voiceCallStatus === 'speaking' ? 'animate-voice-bar-5' : voiceCallStatus === 'listening' ? 'animate-voice-bar-1' : 'h-1 opacity-30'}`} />
             </div>
 
             {/* Status Pill */}
             <div>
               {voiceCallStatus === 'listening' && (
-                <div className="px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold tracking-wide flex items-center gap-2 shadow-2xs">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                <div className="px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold tracking-wide flex items-center gap-2 shadow-xs">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
                   <span>Listening... Speak anytime in Hindi or English</span>
                 </div>
               )}
               {voiceCallStatus === 'thinking' && (
-                <div className="px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold tracking-wide flex items-center gap-2 shadow-2xs">
-                  <span className="w-2 h-2 rounded-full bg-amber-500 animate-bounce" />
+                <div className="px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-bold tracking-wide flex items-center gap-2 shadow-xs">
+                  <span className="w-2 h-2 rounded-full bg-amber-300 animate-bounce" />
                   <span>ZOEL is thinking...</span>
                 </div>
               )}
               {voiceCallStatus === 'speaking' && (
-                <div className="px-3.5 py-1.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold tracking-wide flex items-center gap-2 shadow-2xs">
-                  <Volume2 className="w-3.5 h-3.5 text-sky-600 animate-pulse" />
-                  <span>ZOEL is speaking...</span>
+                <div className="px-4 py-1.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-bold tracking-wide flex items-center gap-2 shadow-xs">
+                  <Volume2 className="w-3.5 h-3.5 text-sky-300 animate-pulse" />
+                  <span>ZOEL is speaking out loud...</span>
                 </div>
               )}
               {voiceCallStatus === 'idle' && (
-                <div className="px-3.5 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-xs font-medium">
+                <div className="px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-sky-100 text-xs font-medium">
                   Tap microphone to talk
                 </div>
               )}
             </div>
 
-            {/* Clean Subtitle Transcript Box */}
+            {/* Live Subtitle Transcript & Response Box */}
             <div className="max-w-md w-full text-center space-y-2 px-2 select-text">
               {lastVoicePrompt && (
-                <p className="text-xs text-[#64748B] italic font-medium truncate">
+                <p className="text-xs text-sky-200/90 italic font-medium truncate">
                   You: &ldquo;{lastVoicePrompt}&rdquo;
                 </p>
               )}
               {lastVoiceReply ? (
-                <div className="max-h-36 overflow-y-auto no-scrollbar px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-[13px] text-slate-800 leading-relaxed text-left shadow-2xs">
+                <div className="max-h-40 overflow-y-auto no-scrollbar px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md text-xs sm:text-[13px] text-white/95 leading-relaxed text-left">
                   <ZoelMarkdown text={lastVoiceReply} onNavigateToView={onNavigateToView} />
                 </div>
               ) : (
-                <p className="text-xs text-[#8FA3B8] font-normal">
-                  Say <span className="text-[#12457F] font-semibold">&ldquo;Hi Zoel&rdquo;</span> or ask about courses, SAP, or assignments.
+                <p className="text-xs text-sky-200/60 font-normal">
+                  Say <span className="text-white font-semibold">&ldquo;Hi Zoel&rdquo;</span> or ask about courses, SAP, AI agents, or live classes.
                 </p>
               )}
             </div>
           </div>
 
-          {/* Minimal Bottom Controls */}
-          <div className="relative z-10 flex items-center justify-center gap-5 max-w-sm mx-auto w-full pt-2">
+          {/* Bottom Glass Floating Controls */}
+          <div className="relative z-10 flex items-center justify-center gap-5 max-w-sm mx-auto w-full pt-1">
             <button
               type="button"
               onClick={handleCycleLanguage}
               title="Change Voice Language"
-              className="px-3.5 py-2 rounded-full bg-white hover:bg-slate-50 border border-[#C8D7E8] text-[#12457F] text-xs font-bold shadow-2xs transition-colors cursor-pointer"
+              className="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold backdrop-blur-md transition-colors cursor-pointer"
             >
-              <Globe className="w-3.5 h-3.5 inline mr-1 text-[#1E75E8]" />
+              <Globe className="w-3.5 h-3.5 inline mr-1 text-sky-300" />
               <span>{currentLangLabel}</span>
             </button>
 
@@ -1298,16 +1290,16 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
               type="button"
               onClick={toggleListening}
               title={isListening ? 'Stop Listening' : 'Speak to ZOEL'}
-              className={`w-14 h-14 rounded-full flex items-center justify-center shadow-md transition-all transform hover:scale-105 active:scale-95 cursor-pointer ${
+              className={`w-16 h-16 rounded-full flex items-center justify-center shadow-lg transition-all transform hover:scale-105 active:scale-95 cursor-pointer ${
                 isListening
-                  ? 'bg-rose-500 hover:bg-rose-600 text-white shadow-rose-200 ring-4 ring-rose-100'
-                  : 'bg-gradient-to-tr from-[#12457F] via-[#1E75E8] to-[#38BDF8] text-white shadow-sky-200 ring-4 ring-sky-100'
+                  ? 'bg-rose-500 hover:bg-rose-600 text-white shadow-[0_0_25px_rgba(244,63,94,0.6)] ring-4 ring-rose-400/40'
+                  : 'bg-gradient-to-tr from-[#1E75E8] to-[#38BDF8] hover:brightness-110 text-white shadow-[0_0_25px_rgba(56,189,248,0.5)] ring-4 ring-sky-300/30'
               }`}
             >
               {isListening ? (
-                <MicOff className="w-6 h-6 animate-pulse" />
+                <MicOff className="w-7 h-7 animate-pulse" />
               ) : (
-                <Mic className="w-6 h-6" />
+                <Mic className="w-7 h-7" />
               )}
             </button>
 
@@ -1315,7 +1307,7 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
               type="button"
               onClick={endVoiceCallMode}
               title="End Voice Call"
-              className="w-10 h-10 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 flex items-center justify-center shadow-2xs transition-all cursor-pointer"
+              className="w-11 h-11 rounded-full bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-300 flex items-center justify-center shadow-xs transition-all cursor-pointer"
             >
               <PhoneOff className="w-4 h-4" />
             </button>

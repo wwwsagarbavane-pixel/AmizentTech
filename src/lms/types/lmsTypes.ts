@@ -387,6 +387,75 @@ export interface LmsUserSettingsData {
   }[];
 }
 
+export interface LmsBatch {
+  id: string;
+  courseId: string;
+  batchName: string;
+  schedulePattern: string;
+  startDate: string;
+  endDate: string;
+  totalSeats: number;
+  occupiedSeats: number;
+  status: 'open' | 'filling_fast' | 'closed';
+}
+
+export interface LmsOrder {
+  id: string;
+  userId: string;
+  courseId: string;
+  courseTitle: string;
+  batchId?: string;
+  batchName?: string;
+  amount: number;
+  currency: 'INR' | 'USD';
+  status: 'PENDING' | 'PAID' | 'REFUNDED' | 'EXPIRED';
+  gateway: 'RAZORPAY' | 'STRIPE' | 'FREE';
+  couponCode?: string;
+  discountAmount: number;
+  taxAmount: number;
+  invoiceNumber?: string;
+  createdAt: string;
+  expiresAt?: string;
+}
+
+export interface LmsInvoice {
+  id: string;
+  invoiceNumber: string;
+  orderId: string;
+  userId: string;
+  studentName: string;
+  studentEmail: string;
+  courseTitle: string;
+  amount: number;
+  currency: 'INR' | 'USD';
+  taxRatePercent: number;
+  taxAmount: number;
+  issueDate: string;
+  pdfUrl: string;
+  status: 'ISSUED' | 'REFUNDED';
+}
+
+export interface LmsRefundRequest {
+  id: string;
+  orderId: string;
+  userId: string;
+  studentName: string;
+  studentEmail: string;
+  courseTitle: string;
+  amount: number;
+  currency: 'INR' | 'USD';
+  reason: string;
+  eligibilityCheck: {
+    daysSinceOrder: number;
+    progressPercent: number;
+    eligible: boolean;
+  };
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  creditNoteNumber?: string;
+  requestedAt: string;
+  resolvedAt?: string;
+}
+
 export type LmsView = 
   | 'overview'
   | 'explore_courses'
@@ -416,6 +485,8 @@ export type LmsView =
   | 'admin_whatsapp_groups'
   | 'admin_students'
   | 'admin_enrollments'
+  | 'admin_orders'
+  | 'admin_refunds'
   | 'admin_settings'
   | 'admin_organizations'
   | 'admin_reports'
