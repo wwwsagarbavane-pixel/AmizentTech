@@ -72,7 +72,7 @@ import {
   WebLlmModelId
 } from '../../services/webLlmService';
 import { ZoelMarkdown } from './ZoelMarkdown';
-import { ZoelGoldenHologram } from './ZoelGoldenHologram';
+import { ZoelWaveParticleOrb } from './ZoelWaveParticleOrb';
 
 export interface ZoelWorkspaceProps {
   mode: 'page' | 'drawer' | 'landing';
@@ -88,11 +88,22 @@ export interface ZoelWorkspaceProps {
 
 const ZoelSapphireOrb: React.FC<{
   size?: 'sm' | 'md' | 'lg';
-  status?: 'idle' | 'listening' | 'thinking' | 'speaking';
+  status?: 'idle' | 'connecting' | 'listening' | 'thinking' | 'speaking';
 }> = ({ size = 'md', status = 'idle' }) => {
+  const orbDimension =
+    size === 'sm'
+      ? 'w-24 h-24'
+      : size === 'md'
+        ? 'w-32 h-32 sm:w-36 sm:h-36'
+        : 'w-40 h-40 sm:w-48 sm:h-48';
+
+  const isSpeaking = status === 'speaking';
+  const isThinking = status === 'thinking';
+  const isListening = status === 'listening';
+
   return (
-    <div className="relative w-full max-w-sm mx-auto flex items-center justify-center select-none py-1">
-      <ZoelGoldenHologram
+    <div className="relative w-full flex items-center justify-center select-none py-1">
+      <ZoelWaveParticleOrb
         size={size}
         status={status}
       />
@@ -140,7 +151,7 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
   const [autoSpeak, setAutoSpeak] = useState(false);
   const [isVoiceCallMode, setIsVoiceCallMode] = useState(false);
   const [voiceVisualMode, setVoiceVisualMode] = useState<'immersive' | 'docked'>('immersive');
-  const [voiceCallStatus, setVoiceCallStatus] = useState<'idle' | 'listening' | 'thinking' | 'speaking'>('idle');
+  const [voiceCallStatus, setVoiceCallStatus] = useState<'idle' | 'connecting' | 'listening' | 'thinking' | 'speaking'>('idle');
   const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [lastVoicePrompt, setLastVoicePrompt] = useState<string>('');
   const [lastVoiceReply, setLastVoiceReply] = useState<string>('');
@@ -151,6 +162,7 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
   const isLoadingRef = useRef(false);
   const latestTranscriptRef = useRef('');
   const voiceRestartTimerRef = useRef<number | null>(null);
+  const activeAudioRef = useRef<HTMLAudioElement | null>(null);
 
   // Continuous Learning Correction State
   const [correctingMsgId, setCorrectingMsgId] = useState<string | null>(null);
@@ -231,7 +243,7 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
       try {
         const list = window.speechSynthesis.getVoices();
         if (list && list.length > 0) setAvailableVoices(list);
-      } catch {}
+      } catch { }
     };
     populateVoices();
     window.speechSynthesis.onvoiceschanged = populateVoices;
@@ -327,10 +339,17 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
   };
 
   const stopSpeaking = () => {
+    if (activeAudioRef.current) {
+      try {
+        activeAudioRef.current.pause();
+        activeAudioRef.current.currentTime = 0;
+      } catch { }
+      activeAudioRef.current = null;
+    }
     if ('speechSynthesis' in window) {
       try {
         window.speechSynthesis.cancel();
-      } catch {}
+      } catch { }
     }
     setSpeakingId(null);
     isSpeakingRef.current = false;
@@ -340,7 +359,7 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
     if ('speechSynthesis' in window) {
       try {
         window.speechSynthesis.resume();
-      } catch {}
+      } catch { }
     }
   };
 
@@ -399,32 +418,53 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
       return !femaleKeywords.some((k) => name.includes(k));
     };
 
+    // Filter to prioritize high-fidelity Neural / Natural / Google studio voices (ElevenLabs quality)
+    // and avoid old robotic Windows SAPI5 "Desktop" voices.
+    const isNeuralOrNatural = (v: SpeechSynthesisVoice) => {
+      const name = v.name.toLowerCase();
+      return (
+        name.includes('natural') ||
+        name.includes('online') ||
+        name.includes('neural') ||
+        name.includes('google')
+      );
+    };
+
+    const isNotDesktopRobotic = (v: SpeechSynthesisVoice) => {
+      return !v.name.toLowerCase().includes('desktop');
+    };
+
     if (isHindi) {
-      // 1. Explicit Hindi Male: Microsoft Madhur Online (Natural) or Hemant
+      // 1. Top Hindi Neural Male: Microsoft Madhur Online (Natural)
       const madhur = list.find(
         (v) => v.lang.startsWith('hi') && v.name.toLowerCase().includes('madhur')
       );
       if (madhur) return madhur;
+
+      // 2. Google Hindi (Chrome natural studio voice)
+      const googleHindi = list.find(
+        (v) => v.lang.startsWith('hi') && v.name.includes('Google')
+      );
+      if (googleHindi) return googleHindi;
 
       const hemant = list.find(
         (v) => v.lang.startsWith('hi') && v.name.toLowerCase().includes('hemant')
       );
       if (hemant) return hemant;
 
-      const anyMaleHindi = list.find(
-        (v) => v.lang.startsWith('hi') && isExplicitMale(v)
+      const anyNeuralHindi = list.find(
+        (v) => v.lang.startsWith('hi') && isNeuralOrNatural(v) && isNotFemale(v)
       );
-      if (anyMaleHindi) return anyMaleHindi;
+      if (anyNeuralHindi) return anyNeuralHindi;
 
-      // Google Hindi or generic Hindi (avoiding known female voices)
       const nonFemaleHindi = list.find(
         (v) => v.lang.startsWith('hi') && isNotFemale(v)
       );
       if (nonFemaleHindi) return nonFemaleHindi;
     }
 
-    // 2. English & Hinglish Male voices (Indian English or clear Natural English)
-    // A. Microsoft Prabhat Online (Natural) - English (India) Male
+    // 2. English & Hinglish Male voices (ElevenLabs studio natural quality)
+    // A. Microsoft Prabhat Online (Natural) - Studio ElevenLabs-tier Indian English Male
     const prabhat = list.find(
       (v) =>
         (v.lang === 'en-IN' || v.name.includes('India')) &&
@@ -432,15 +472,7 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
     );
     if (prabhat) return prabhat;
 
-    // B. Microsoft Ravi - English (India) Male
-    const ravi = list.find(
-      (v) =>
-        (v.lang === 'en-IN' || v.name.includes('India')) &&
-        v.name.toLowerCase().includes('ravi')
-    );
-    if (ravi) return ravi;
-
-    // C. Google UK English Male
+    // B. Google UK English Male - Deep, natural human studio baritone
     const googleUkMale = list.find(
       (v) =>
         v.name.toLowerCase().includes('uk english male') ||
@@ -448,7 +480,7 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
     );
     if (googleUkMale) return googleUkMale;
 
-    // D. Microsoft Guy Online (Natural) - clear deep US male
+    // C. Microsoft Guy Online (Natural) - Ultra-realistic US Male
     const guyNatural = list.find(
       (v) =>
         v.name.toLowerCase().includes('guy') &&
@@ -456,31 +488,44 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
     );
     if (guyNatural) return guyNatural;
 
-    // E. Microsoft Ryan Online (Natural) - clear UK male
-    const ryanNatural = list.find(
+    // D. Microsoft Christopher Online (Natural) or Ryan Online (Natural)
+    const neuralUkMale = list.find(
       (v) =>
-        v.name.toLowerCase().includes('ryan') &&
+        (v.name.toLowerCase().includes('christopher') || v.name.toLowerCase().includes('ryan')) &&
         (v.name.includes('Natural') || v.name.includes('Online'))
     );
-    if (ryanNatural) return ryanNatural;
+    if (neuralUkMale) return neuralUkMale;
 
-    // F. Any other explicit Male voice in English
-    const anyExplicitMale = list.find(
-      (v) => v.lang.startsWith('en') && isExplicitMale(v)
+    // E. Google US English (Natural)
+    const googleUs = list.find(
+      (v) => v.name.includes('Google') && v.lang.startsWith('en') && isNotFemale(v)
     );
-    if (anyExplicitMale) return anyExplicitMale;
+    if (googleUs) return googleUs;
 
-    // G. Any English voice that is not female
-    const nonFemaleEn = list.find(
-      (v) => v.lang.startsWith('en') && isNotFemale(v)
+    // F. Microsoft Ravi - English (India)
+    const ravi = list.find(
+      (v) =>
+        (v.lang === 'en-IN' || v.name.includes('India')) &&
+        v.name.toLowerCase().includes('ravi')
     );
-    if (nonFemaleEn) return nonFemaleEn;
+    if (ravi) return ravi;
 
-    return list.find((v) => v.lang.startsWith('en')) || list[0];
+    // G. Any Neural/Natural male voice
+    const anyNeuralMale = list.find(
+      (v) => v.lang.startsWith('en') && isNeuralOrNatural(v) && isNotFemale(v)
+    );
+    if (anyNeuralMale) return anyNeuralMale;
+
+    // H. Any non-desktop English male voice (avoiding robotic Windows Desktop voices)
+    const nonDesktopMale = list.find(
+      (v) => v.lang.startsWith('en') && isNotDesktopRobotic(v) && isNotFemale(v)
+    );
+    if (nonDesktopMale) return nonDesktopMale;
+
+    return list.find((v) => v.lang.startsWith('en') && isNotFemale(v)) || list[0];
   };
 
   const handleSpeakMessage = (id: string, text: string) => {
-    if (!('speechSynthesis' in window)) return;
     try {
       if (speakingId === id) {
         stopSpeaking();
@@ -491,64 +536,94 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
         return;
       }
       stopSpeaking();
-      const cleaned = cleanTextForSpeech(text);
+      let cleaned = cleanTextForSpeech(text);
       if (!cleaned) return;
 
       if (isVoiceCallModeRef.current) {
         setLastVoiceReply(text);
+        // For snappy, conversational voice talk, speak the first 2-3 sentences
+        if (cleaned.length > 320) {
+          const sentences = cleaned.match(/[^.!?]+[.!?]+/g);
+          if (sentences && sentences.length > 0) {
+            cleaned = sentences.slice(0, 3).join(' ').trim();
+          } else {
+            cleaned = cleaned.slice(0, 300).trim();
+          }
+        }
       }
 
-      const utterance = new SpeechSynthesisUtterance(cleaned);
       const isHindi = /[\u0900-\u097F]/.test(text) || language === 'hi';
-      utterance.lang = isHindi ? 'hi-IN' : 'en-IN';
-      utterance.rate = 0.98; // Natural, conversational speed
-      utterance.pitch = 0.88; // Deep, natural, clear masculine pitch
+      const langParam = isHindi ? 'hi' : 'en';
 
-      // Select preferred crystal clear male voice
-      const preferred = selectBestVoice(isHindi);
-      if (preferred) utterance.voice = preferred;
+      // 1. PRIMARY: Real Human Studio Voice Audio (Google Studio Quality)
+      const audioUrl = `http://localhost:3001/api/zoel/tts?text=${encodeURIComponent(
+        cleaned.slice(0, 600)
+      )}&lang=${langParam}`;
+      const audio = new Audio(audioUrl);
+      audio.playbackRate = 1.18; // Fast, energetic, natural human tempo
+      activeAudioRef.current = audio;
 
-      utterance.onstart = () => {
+      audio.onplay = () => {
         setSpeakingId(id);
         isSpeakingRef.current = true;
         setVoiceCallStatus('speaking');
       };
 
-      utterance.onend = () => {
+      audio.onended = () => {
         setSpeakingId(null);
         isSpeakingRef.current = false;
+        activeAudioRef.current = null;
         if (isVoiceCallModeRef.current) {
           setVoiceCallStatus('listening');
           window.setTimeout(() => {
             if (isVoiceCallModeRef.current && !isLoadingRef.current) {
               startListening();
             }
-          }, 450);
+          }, 350);
         } else {
           setVoiceCallStatus('idle');
         }
       };
 
-      utterance.onerror = (e) => {
-        console.warn('Speech synthesis error:', e);
-        setSpeakingId(null);
-        isSpeakingRef.current = false;
-        if (isVoiceCallModeRef.current) {
-          setVoiceCallStatus('listening');
-          window.setTimeout(() => {
-            if (isVoiceCallModeRef.current && !isLoadingRef.current) {
-              startListening();
+      audio.onerror = () => {
+        // 2. FALLBACK: Built-in SpeechSynthesis if audio stream fails
+        console.warn('Google Studio TTS stream failed, falling back to browser neural synthesis.');
+        if (!('speechSynthesis' in window)) return;
+        try {
+          const utterance = new SpeechSynthesisUtterance(cleaned);
+          utterance.lang = isHindi ? 'hi-IN' : 'en-IN';
+          utterance.rate = 1.18; // Fast, energetic, natural human tempo
+          utterance.pitch = 1.0;
+          const preferred = selectBestVoice(isHindi);
+          if (preferred) utterance.voice = preferred;
+
+          utterance.onstart = () => {
+            setSpeakingId(id);
+            isSpeakingRef.current = true;
+            setVoiceCallStatus('speaking');
+          };
+          utterance.onend = () => {
+            setSpeakingId(null);
+            isSpeakingRef.current = false;
+            if (isVoiceCallModeRef.current) {
+              setVoiceCallStatus('listening');
+              window.setTimeout(() => {
+                if (isVoiceCallModeRef.current && !isLoadingRef.current) {
+                  startListening();
+                }
+              }, 450);
+            } else {
+              setVoiceCallStatus('idle');
             }
-          }, 450);
-        } else {
-          setVoiceCallStatus('idle');
-        }
+          };
+          window.speechSynthesis.speak(utterance);
+        } catch { }
       };
 
-      setSpeakingId(id);
-      isSpeakingRef.current = true;
-      setVoiceCallStatus('speaking');
-      window.speechSynthesis.speak(utterance);
+      // Play Google Studio real human voice
+      audio.play().catch(() => {
+        unlockAudio();
+      });
     } catch (err) {
       console.warn('Failed to speak message:', err);
       setSpeakingId(null);
@@ -576,7 +651,7 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
       if (recognitionRef.current) {
         try {
           recognitionRef.current.abort();
-        } catch {}
+        } catch { }
       }
 
       const recognition = new SpeechAPI();
@@ -648,7 +723,7 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
   const stopListening = () => {
     try {
       recognitionRef.current?.stop();
-    } catch {}
+    } catch { }
     setIsListening(false);
   };
 
@@ -665,11 +740,17 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
     isVoiceCallModeRef.current = true;
     setVoiceVisualMode('immersive');
     setLastVoicePrompt('');
-    setLastVoiceReply('');
     setAutoSpeak(true);
     unlockAudio();
-    showNotice('Live Voice Talk active. Say "Hi Zoel" or ask a question!');
-    startListening();
+
+    // Immediate friendly greeting so the user hears the crisp neural audio right away
+    const isHindi = language === 'hi';
+    const greeting = isHindi
+      ? 'Namaste! Main Zoel hoon, aapka AI companion. Batayein aaj aap kya sikhna chahte hain?'
+      : 'Hi! I am Zoel, your LMS AI assistant. How can I help you today?';
+
+    setLastVoiceReply(greeting);
+    handleSpeakMessage('greeting_call', greeting);
   };
 
   const endVoiceCallMode = () => {
@@ -758,17 +839,17 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
         prev.map((c) =>
           c.id === activeConversationId
             ? {
-                ...c,
-                messages: c.messages.map((m) =>
-                  m.id === aiMsg.id
-                    ? {
-                        ...m,
-                        feedbackSaved:
-                          roleGroup === 'admin' ? 'Verified in Memory' : 'Saved to Your Memory'
-                      }
-                    : m
-                )
-              }
+              ...c,
+              messages: c.messages.map((m) =>
+                m.id === aiMsg.id
+                  ? {
+                    ...m,
+                    feedbackSaved:
+                      roleGroup === 'admin' ? 'Verified in Memory' : 'Saved to Your Memory'
+                  }
+                  : m
+              )
+            }
             : c
         )
       );
@@ -796,13 +877,13 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
         prev.map((c) =>
           c.id === activeConversationId
             ? {
-                ...c,
-                messages: c.messages.map((m) =>
-                  m.id === aiMsg.id
-                    ? { ...m, feedbackSaved: 'Knowledge Updated' }
-                    : m
-                )
-              }
+              ...c,
+              messages: c.messages.map((m) =>
+                m.id === aiMsg.id
+                  ? { ...m, feedbackSaved: 'Knowledge Updated' }
+                  : m
+              )
+            }
             : c
         )
       );
@@ -853,11 +934,11 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
           prev.map((c) =>
             c.id === targetId
               ? {
-                  ...c,
-                  title: c.messages.length === 0 ? trimmed.slice(0, 44) : c.title,
-                  updatedAt: nowIso,
-                  messages: updatedHistory
-                }
+                ...c,
+                title: c.messages.length === 0 ? trimmed.slice(0, 44) : c.title,
+                updatedAt: nowIso,
+                messages: updatedHistory
+              }
               : c
           )
         );
@@ -1059,34 +1140,36 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
             </button>
           )}
 
-          {/* AI Avatar Capsule with Status Dot */}
-          <div className="relative shrink-0">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#12457F] to-[#1E75E8] text-white flex items-center justify-center shadow-xs ring-2 ring-white">
-              <Sparkles className="w-4 h-4" />
-            </div>
-            <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white shadow-xs" />
+          {/* AI Avatar Capsule */}
+          <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#12457F] to-[#1E75E8] text-white flex items-center justify-center shadow-xs ring-2 ring-white shrink-0">
+            <Sparkles className="w-4 h-4" />
           </div>
 
           <div className="min-w-0">
-            <span className="text-sm font-black tracking-tight text-[#12457F] block leading-none">ZOEL AI</span>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-black tracking-tight text-[#12457F] leading-none">ZOEL AI</span>
+              <span className="px-2 py-0.5 rounded-full bg-white border border-[#DCE7F2] text-[10px] font-bold text-[#12457F] flex items-center gap-1 shadow-2xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span>Online</span>
+              </span>
+            </div>
             <div className="text-[11px] text-[#64748B] font-medium truncate leading-tight mt-1">
               {isChatMode && activeConversation ? activeConversation.title : roleTitle}
             </div>
           </div>
         </div>
 
-        {/* Right Frosted Control Capsules */}
+        {/* Right Frosted Control Capsules (Matching Image 2 Reference) */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Live Voice Button */}
+          {/* 1. Live Voice Button */}
           <button
             type="button"
             onClick={isVoiceCallMode ? endVoiceCallMode : startVoiceCallMode}
             title={isVoiceCallMode ? 'Exit Live Voice Mode' : 'Start Live Voice Talk with ZOEL'}
-            className={`w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-xs shrink-0 ${
-              isVoiceCallMode
-                ? 'bg-rose-500 text-white animate-pulse ring-2 ring-rose-200'
-                : 'bg-white hover:bg-sky-50 text-[#1E75E8] border border-sky-200/90 hover:border-[#1E75E8]'
-            }`}
+            className={`w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-xs shrink-0 ${isVoiceCallMode
+              ? 'bg-rose-500 text-white animate-pulse ring-2 ring-rose-200'
+              : 'bg-white hover:bg-sky-50 text-[#1E75E8] border border-slate-200/80 hover:border-[#1E75E8]'
+              }`}
           >
             {isVoiceCallMode ? (
               <PhoneOff className="w-3.5 h-3.5" />
@@ -1107,28 +1190,37 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
             </button>
           )}
 
-          {/* New Chat Button */}
-          <button
-            type="button"
-            onClick={handleNewConversation}
-            title="New Conversation"
-            className="w-8 h-8 rounded-full bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-600 hover:text-[#12457F] shadow-xs flex items-center justify-center transition-all cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-          </button>
-
-          {/* History Button */}
+          {/* 2. History Button */}
           <button
             type="button"
             onClick={() => setPanelTab((prev) => (prev === 'history' ? 'chat' : 'history'))}
             title="Chat History"
-            className={`w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-xs ${
-              panelTab === 'history'
-                ? 'bg-[#12457F] text-white border border-[#12457F]'
-                : 'bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-600 hover:text-[#12457F]'
-            }`}
+            className={`w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-xs shrink-0 ${panelTab === 'history'
+              ? 'bg-[#12457F] text-white border border-[#12457F]'
+              : 'bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-600 hover:text-[#12457F]'
+              }`}
           >
             <History className="w-4 h-4" />
+          </button>
+
+          {/* 3. New Chat Button */}
+          <button
+            type="button"
+            onClick={handleNewConversation}
+            title="New Conversation"
+            className="w-8 h-8 rounded-full bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-600 hover:text-[#12457F] shadow-xs flex items-center justify-center transition-all cursor-pointer shrink-0"
+          >
+            <Plus className="w-4 h-4" />
+          </button>
+
+          {/* 4. Trash / Clear Chat Button */}
+          <button
+            type="button"
+            onClick={handleClearChat}
+            title="Clear Chat / Conversation"
+            className="w-8 h-8 rounded-full bg-white hover:bg-rose-50 border border-slate-200/80 hover:border-rose-200 text-slate-500 hover:text-rose-600 shadow-xs flex items-center justify-center transition-all cursor-pointer shrink-0"
+          >
+            <Trash2 className="w-4 h-4" />
           </button>
 
           {mode === 'drawer' && (
@@ -1210,10 +1302,10 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
             </div>
           </div>
 
-          {/* Center 3D Particle Hologram */}
-          <div className="relative z-10 flex-1 flex flex-col items-center justify-center my-auto py-2 space-y-4">
-            <div className="relative w-full max-w-sm mx-auto flex items-center justify-center">
-              <ZoelGoldenHologram
+          {/* Center 3D Sapphire Orb */}
+          <div className="relative z-10 flex-1 flex flex-col items-center justify-center my-auto py-2 space-y-5">
+            <div className="relative w-full mx-auto flex items-center justify-center">
+              <ZoelSapphireOrb
                 size={mode === 'drawer' ? 'md' : 'lg'}
                 status={voiceCallStatus}
               />
@@ -1230,6 +1322,12 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
 
             {/* Status Pill */}
             <div>
+              {voiceCallStatus === 'connecting' && (
+                <div className="px-4 py-1.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-xs font-bold tracking-wide flex items-center gap-2 shadow-xs">
+                  <span className="w-2 h-2 rounded-full bg-cyan-300 animate-ping" />
+                  <span>Connecting live voice channel...</span>
+                </div>
+              )}
               {voiceCallStatus === 'listening' && (
                 <div className="px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold tracking-wide flex items-center gap-2 shadow-xs">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
@@ -1290,11 +1388,10 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
               type="button"
               onClick={toggleListening}
               title={isListening ? 'Stop Listening' : 'Speak to ZOEL'}
-              className={`w-16 h-16 rounded-full flex items-center justify-center shadow-lg transition-all transform hover:scale-105 active:scale-95 cursor-pointer ${
-                isListening
-                  ? 'bg-rose-500 hover:bg-rose-600 text-white shadow-[0_0_25px_rgba(244,63,94,0.6)] ring-4 ring-rose-400/40'
-                  : 'bg-gradient-to-tr from-[#1E75E8] to-[#38BDF8] hover:brightness-110 text-white shadow-[0_0_25px_rgba(56,189,248,0.5)] ring-4 ring-sky-300/30'
-              }`}
+              className={`w-16 h-16 rounded-full flex items-center justify-center shadow-lg transition-all transform hover:scale-105 active:scale-95 cursor-pointer ${isListening
+                ? 'bg-rose-500 hover:bg-rose-600 text-white shadow-[0_0_25px_rgba(244,63,94,0.6)] ring-4 ring-rose-400/40'
+                : 'bg-gradient-to-tr from-[#1E75E8] to-[#38BDF8] hover:brightness-110 text-white shadow-[0_0_25px_rgba(56,189,248,0.5)] ring-4 ring-sky-300/30'
+                }`}
             >
               {isListening ? (
                 <MicOff className="w-7 h-7 animate-pulse" />
@@ -1325,553 +1422,549 @@ export const ZoelWorkspace: React.FC<ZoelWorkspaceProps> = ({
 
 
 
-      {/* VIEW 2: HISTORY DRAWER */}
-      {panelTab === 'history' && (
-        <div className="relative z-10 flex-1 overflow-y-auto p-5 sm:p-8">
-          <div className="max-w-2xl mx-auto space-y-3">
-            <div className="flex items-center justify-between pb-1">
-              <h3 className="text-sm font-black text-[#12457F]">Recent Conversations</h3>
-              <button
-                type="button"
-                onClick={handleNewConversation}
-                className="px-3.5 py-1.5 rounded-full bg-[#12457F] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>New Chat</span>
-              </button>
-            </div>
+          {/* VIEW 2: HISTORY DRAWER */}
+          {panelTab === 'history' && (
+            <div className="relative z-10 flex-1 overflow-y-auto p-5 sm:p-8">
+              <div className="max-w-2xl mx-auto space-y-3">
+                <div className="flex items-center justify-between pb-1">
+                  <h3 className="text-sm font-black text-[#12457F]">Recent Conversations</h3>
+                  <button
+                    type="button"
+                    onClick={handleNewConversation}
+                    className="px-3.5 py-1.5 rounded-full bg-[#12457F] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>New Chat</span>
+                  </button>
+                </div>
 
-            {conversations.length === 0 ? (
-              <div className="rounded-2xl bg-white border border-[#DCE7F2] p-8 text-center text-xs text-[#64748B]">
-                No conversation history yet. Ask ZOEL anything to start!
-              </div>
-            ) : (
-              conversations.map((conv) => (
-                <button
-                  key={conv.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveConversationId(conv.id);
-                    setPanelTab('chat');
-                  }}
-                  className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-white hover:bg-[#F4F7FB] border border-[#DCE7F2] text-left transition-colors cursor-pointer"
-                >
-                  <div className="min-w-0 pr-3">
-                    <div className="text-xs font-bold text-[#172B4D] truncate">{conv.title}</div>
-                    <div className="text-[10px] text-[#64748B] mt-0.5">
-                      {conv.messages.length} messages • {formatTimeLabel(conv.updatedAt)}
-                    </div>
+                {conversations.length === 0 ? (
+                  <div className="rounded-2xl bg-white border border-[#DCE7F2] p-8 text-center text-xs text-[#64748B]">
+                    No conversation history yet. Ask ZOEL anything to start!
                   </div>
-                  <ChevronRight className="w-4 h-4 text-[#758EA8] shrink-0" />
-                </button>
-              ))
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* VIEW 3: MINIMAL CENTER ORB WELCOME WORKSPACE */}
-      {panelTab === 'chat' && !isChatMode && (
-        <div className="relative z-10 flex-1 overflow-y-auto px-4 sm:px-8 py-4 sm:py-5 flex flex-col items-center justify-between gap-3 sm:gap-4">
-          {(healthStatus === 'offline' || healthStatus === 'quota_exhausted') && (
-            <div className="w-full max-w-2xl rounded-2xl px-4 py-2.5 bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <WifiOff className="w-4 h-4 text-amber-600 shrink-0" />
-                <span>
-                  {healthStatus === 'quota_exhausted'
-                    ? 'Free-tier AI quota reached. Requests paused.'
-                    : 'ZOEL AI server is offline.'}
-                </span>
+                ) : (
+                  conversations.map((conv) => (
+                    <button
+                      key={conv.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveConversationId(conv.id);
+                        setPanelTab('chat');
+                      }}
+                      className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-white hover:bg-[#F4F7FB] border border-[#DCE7F2] text-left transition-colors cursor-pointer"
+                    >
+                      <div className="min-w-0 pr-3">
+                        <div className="text-xs font-bold text-[#172B4D] truncate">{conv.title}</div>
+                        <div className="text-[10px] text-[#64748B] mt-0.5">
+                          {conv.messages.length} messages • {formatTimeLabel(conv.updatedAt)}
+                        </div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-[#758EA8] shrink-0" />
+                    </button>
+                  ))
+                )}
               </div>
-              <button
-                type="button"
-                onClick={handleSupportAction}
-                className="font-bold text-[#12457F] hover:underline cursor-pointer shrink-0"
-              >
-                Help &amp; Support
-              </button>
             </div>
           )}
 
-          <div className="flex-1 flex flex-col items-center justify-center text-center space-y-3 sm:space-y-5 my-auto py-1">
-            <h2
-              className={`${
-                mode === 'drawer' ? 'text-lg sm:text-xl' : 'text-xl sm:text-3xl'
-              } tracking-tight leading-snug max-w-xl`}
-            >
-              <span className="text-[#8FA3B8] font-semibold">ZOEL AI Powers </span>
-              <span className="text-[#12457F] font-black">Easy Learning</span>
-              <span className="text-[#8FA3B8] font-semibold"> And </span>
-              <span className="text-[#172B4D] font-black block sm:inline">Instant LMS Help</span>
-            </h2>
-
-            <ZoelSapphireOrb
-              size={mode === 'drawer' ? 'sm' : 'md'}
-              status={isLoading ? 'thinking' : 'idle'}
-            />
-
-            {mode === 'landing' && (
-              <p className="text-xs text-[#5B708A] max-w-md leading-relaxed">
-                Ask about AmIzent courses, SAP &amp; GenAI tracks, assignments, or onboarding in English, हिंदी, or Hinglish.
-              </p>
-            )}
-          </div>
-
-          <div className="w-full max-w-2xl mx-auto space-y-2.5 shrink-0 pb-1 sm:pb-2">
-            <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
-              {suggestedPrompts.map((item) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  onClick={() => sendMessageText(item.prompt)}
-                  className="px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-white/95 hover:bg-white border border-[#DCE7F2] hover:border-[#1E75E8] text-[11px] font-semibold text-[#172B4D] hover:text-[#12457F] shadow-2xs transition-all cursor-pointer"
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                sendMessageText(input);
-              }}
-              className="rounded-[20px] sm:rounded-[22px] bg-white/95 backdrop-blur-xl border border-[#C8D7E8] focus-within:border-[#1E75E8] shadow-[0_12px_32px_rgba(18,69,127,0.08)] px-4 pt-3 pb-2.5 space-y-2.5 transition-colors"
-            >
-              <textarea
-                ref={inputRef}
-                rows={mode === 'drawer' ? 1 : 2}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={handleKeyDown}
-                maxLength={2000}
-                disabled={isLoading || healthStatus === 'quota_exhausted'}
-                placeholder={
-                  healthStatus === 'quota_exhausted'
-                    ? 'Free-tier quota reached. Open Help & Support.'
-                    : `Ask me anything, ${firstName}...`
-                }
-                className="w-full bg-transparent resize-none border-none outline-none text-[13px] text-[#172B4D] placeholder:text-[#8FA3B8] leading-relaxed"
-              />
-
-              {/* Active Voice Listening Banner */}
-              {!isVoiceCallMode && isListening && (
-                <div className="flex items-center justify-between px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-rose-50 to-sky-50 border border-rose-200 text-xs font-semibold text-rose-800 animate-in fade-in">
+          {/* VIEW 3: MINIMAL CENTER ORB WELCOME WORKSPACE */}
+          {panelTab === 'chat' && !isChatMode && (
+            <div className="relative z-10 flex-1 overflow-y-auto px-4 sm:px-8 py-3 sm:py-5 flex flex-col justify-between min-h-0">
+              {(healthStatus === 'offline' || healthStatus === 'quota_exhausted') && (
+                <div className="w-full max-w-2xl mx-auto rounded-2xl px-4 py-2.5 bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center justify-between gap-2 shrink-0">
                   <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
-                    <span>Listening... Speak in Hindi, Hinglish, or English</span>
+                    <WifiOff className="w-4 h-4 text-amber-600 shrink-0" />
+                    <span>
+                      {healthStatus === 'quota_exhausted'
+                        ? 'Free-tier AI quota reached. Requests paused.'
+                        : 'ZOEL AI server is offline.'}
+                    </span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={toggleListening}
-                    className="text-[11px] font-bold text-rose-700 underline cursor-pointer"
-                  >
-                    Done
-                  </button>
-                </div>
-              )}
-
-              <div className="flex items-center justify-between gap-2 pt-1">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <button
-                    type="button"
-                    onClick={handleCycleLanguage}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F4F7FB] hover:bg-[#E7F0FA] border border-[#DCE7F2] text-[11px] font-semibold text-[#172B4D] cursor-pointer transition-colors"
-                  >
-                    <Globe className="w-3.5 h-3.5 text-[#1E75E8]" />
-                    <span>{currentLangLabel}</span>
-                  </button>
-
                   <button
                     type="button"
                     onClick={handleSupportAction}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F4F7FB] hover:bg-[#E7F0FA] border border-[#DCE7F2] text-[11px] font-semibold text-[#172B4D] cursor-pointer transition-colors"
+                    className="font-bold text-[#12457F] hover:underline cursor-pointer shrink-0"
                   >
-                    <LifeBuoy className="w-3.5 h-3.5 text-[#12457F]" />
-                    <span>{isPublic ? 'LMS Portal' : 'Support'}</span>
+                    Help &amp; Support
                   </button>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={toggleListening}
-                    title={isListening ? 'Stop Listening' : 'Speak with Voice'}
-                    className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-all cursor-pointer ${
-                      isListening
-                        ? 'bg-rose-500 text-white animate-pulse shadow-sm ring-2 ring-rose-200'
-                        : 'bg-[#F4F7FB] hover:bg-[#E7F0FA] text-[#1E75E8]'
-                    }`}
-                  >
-                    {isListening ? (
-                      <MicOff className="w-4 h-4 animate-bounce" />
-                    ) : (
-                      <Mic className="w-4 h-4" />
-                    )}
-                  </button>
-
-                  <button
-                    type="submit"
-                    disabled={isLoading || !input.trim() || healthStatus === 'quota_exhausted'}
-                    aria-label="Send message"
-                    className="w-8 h-8 rounded-full bg-gradient-to-r from-[#12457F] to-[#1E75E8] hover:brightness-105 disabled:opacity-40 text-white flex items-center justify-center shadow-xs transition-all cursor-pointer disabled:cursor-not-allowed"
-                  >
-                    <Send className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* VIEW 4: ACTIVE CONVERSATION */}
-      {panelTab === 'chat' && isChatMode && (
-        <>
-          <div className="relative z-10 flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-4">
-            <div className="max-w-3xl mx-auto space-y-4">
-              {messages.map((msg, idx) => {
-                const isLastAssistant = msg.role === 'assistant' && idx === messages.length - 1;
-
-                if (msg.role === 'user') {
-                  return (
-                    <div key={msg.id} className="flex justify-end">
-                      <div className="max-w-[82%] rounded-2xl rounded-br-sm bg-[#12457F] text-white px-4 py-2.5 shadow-sm">
-                        <p className="text-[13px] leading-relaxed whitespace-pre-wrap break-words">
-                          {msg.content}
-                        </p>
-                        <div className="text-[9px] text-sky-200/90 text-right mt-1">
-                          {formatTimeLabel(msg.timestamp)}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                }
-
-                if (msg.role === 'error') {
-                  return (
-                    <div key={msg.id} className="flex justify-start">
-                      <div className="max-w-[88%] rounded-2xl rounded-bl-sm bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-900 space-y-2">
-                        <p className="leading-relaxed">{msg.content}</p>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => checkZoelHealth().then(setHealthStatus)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-rose-200 text-[11px] font-bold text-rose-700 cursor-pointer"
-                          >
-                            <RefreshCw className="w-3 h-3" />
-                            <span>Retry Check</span>
-                          </button>
-                          {msg.showSupportAction && (
-                            <button
-                              type="button"
-                              onClick={handleSupportAction}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#12457F] text-[11px] font-bold text-white cursor-pointer"
-                            >
-                              <LifeBuoy className="w-3 h-3" />
-                              <span>{isPublic ? 'Open LMS Support' : 'Human Support'}</span>
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                }
-
-                return (
-                  <div key={msg.id} className="flex items-start gap-2.5">
-                    <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-[#12457F] to-[#1E75E8] text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
-                      <Sparkles className="w-3.5 h-3.5" />
-                    </div>
-                    <div className="max-w-[86%] rounded-2xl rounded-tl-sm bg-white border border-[#DCE7F2] px-4 py-3 shadow-2xs space-y-2">
-                      <ZoelMarkdown text={msg.content} onNavigateToView={onNavigateToView} />
-
-                      {/* Feedback Confirmation (only if saved) */}
-                      {msg.feedbackSaved && (
-                        <div className="pt-1">
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[9.5px] font-bold text-emerald-700">
-                            {msg.feedbackSaved}
-                          </span>
-                        </div>
-                      )}
-
-                      {/* Actions Footer */}
-                      <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-[#64748B]">
-                        <div className="flex items-center gap-3">
-                          <button
-                            type="button"
-                            onClick={() => handleCopyMessage(msg.id, msg.content)}
-                            title="Copy"
-                            className="hover:text-[#12457F] transition-colors cursor-pointer"
-                          >
-                            {copiedId === msg.id ? (
-                              <Check className="w-3.5 h-3.5 text-emerald-600" />
-                            ) : (
-                              <Copy className="w-3.5 h-3.5" />
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleSaveHelpfulMemory(idx, msg)}
-                            title="Mark helpful & save to memory"
-                            className={`transition-colors cursor-pointer ${
-                              likedIds[msg.id] ? 'text-[#1E75E8]' : 'hover:text-[#12457F]'
-                            }`}
-                          >
-                            <ThumbsUp className="w-3.5 h-3.5" />
-                          </button>
-                          {!isPublic && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setCorrectingMsgId((prev) => (prev === msg.id ? null : msg.id));
-                                setCorrectionText('');
-                              }}
-                              title="Correct / Teach ZOEL"
-                              className={`transition-colors cursor-pointer ${
-                                correctingMsgId === msg.id ? 'text-[#12457F]' : 'hover:text-[#12457F]'
-                              }`}
-                            >
-                              <Edit3 className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => handleSpeakMessage(msg.id, msg.content)}
-                            title={speakingId === msg.id ? 'Stop' : 'Listen'}
-                            className={`transition-colors cursor-pointer ${
-                              speakingId === msg.id ? 'text-[#1E75E8]' : 'hover:text-[#12457F]'
-                            }`}
-                          >
-                            {speakingId === msg.id ? (
-                              <VolumeX className="w-3.5 h-3.5" />
-                            ) : (
-                              <Volume2 className="w-3.5 h-3.5" />
-                            )}
-                          </button>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <span className="text-[9px] text-[#8FA3B8]">
-                            {formatTimeLabel(msg.timestamp)}
-                          </span>
-                          {isLastAssistant && !isLoading && (
-                            <button
-                              type="button"
-                              onClick={handleRegenerateLast}
-                              title="Regenerate"
-                              className="hover:text-[#12457F] transition-colors cursor-pointer"
-                            >
-                              <RotateCcw className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Inline Correction Input */}
-                      {correctingMsgId === msg.id && (
-                        <form
-                          onSubmit={(e) => {
-                            e.preventDefault();
-                            handleSubmitCorrection(idx, msg);
-                          }}
-                          className="pt-2 flex items-center gap-1.5"
-                        >
-                          <input
-                            type="text"
-                            value={correctionText}
-                            onChange={(e) => setCorrectionText(e.target.value)}
-                            placeholder="Provide verified answer or correction..."
-                            className="flex-1 px-3 py-1.5 rounded-xl bg-[#F4F7FB] border border-[#DCE7F2] text-xs text-[#172B4D] outline-none focus:border-[#1E75E8]"
-                          />
-                          <button
-                            type="submit"
-                            className="px-3 py-1.5 rounded-xl bg-[#12457F] text-white text-[11px] font-bold cursor-pointer"
-                          >
-                            Save
-                          </button>
-                        </form>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-
-              {/* Streaming WebLLM Preview or Typing Indicator */}
-              {isLoading && (
-                <div className="flex items-start gap-2.5">
-                  <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-[#12457F] to-[#1E75E8] text-white flex items-center justify-center shrink-0">
-                    <Sparkles className="w-3.5 h-3.5" />
-                  </div>
-                  {streamingReply ? (
-                    <div className="max-w-[86%] rounded-2xl rounded-tl-sm bg-white border border-[#DCE7F2] px-4 py-3 shadow-2xs">
-                      <ZoelMarkdown text={streamingReply} onNavigateToView={onNavigateToView} />
-                    </div>
-                  ) : (
-                    <div className="px-4 py-2.5 rounded-full bg-white border border-[#DCE7F2] flex items-center gap-1.5 shadow-2xs">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#12457F] animate-bounce [animation-delay:0ms]" />
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#1E75E8] animate-bounce [animation-delay:150ms]" />
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] animate-bounce [animation-delay:300ms]" />
-                      <span className="text-[11px] font-medium text-[#64748B] ml-1">
-                        {localModelReady ? 'Thinking locally...' : 'ZOEL is thinking...'}
-                      </span>
-                    </div>
-                  )}
                 </div>
               )}
 
-              <div ref={messagesEndRef} />
-            </div>
-          </div>
+              {/* TRUE OPTICAL CENTER HERO GROUP (Heading + 3D Orb + Suggestions) */}
+              <div className="flex-1 w-full max-w-2xl mx-auto flex flex-col items-center justify-center text-center my-auto py-2 sm:py-4 space-y-4 sm:space-y-6">
+                <h2
+                  className={`${mode === 'drawer' ? 'text-lg sm:text-xl' : 'text-xl sm:text-3xl'
+                    } tracking-tight leading-snug max-w-xl mx-auto`}
+                >
+                  <span className="text-[#8FA3B8] font-semibold">ZOEL AI Powers </span>
+                  <span className="text-[#12457F] font-black">Easy Learning</span>
+                  <span className="text-[#8FA3B8] font-semibold"> And </span>
+                  <span className="text-[#172B4D] font-black block sm:inline">Instant LMS Help</span>
+                </h2>
 
-          {/* DOCKED FLOATING VOICE CAPSULE (Gemini Live / ChatGPT style) */}
-          {isVoiceCallMode && voiceVisualMode === 'docked' && (
-            <div className="relative z-30 max-w-3xl mx-auto px-4 py-2 rounded-full bg-[#12457F]/95 backdrop-blur-xl border border-sky-400/40 shadow-[0_8px_32px_rgba(18,69,127,0.28)] text-white flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-2">
-              <div className="flex items-center gap-2.5 min-w-0 pl-1">
-                <div className="w-6 h-6 rounded-full bg-sky-400/30 flex items-center justify-center shrink-0">
-                  <Sparkles className="w-3.5 h-3.5 text-sky-200" />
+                <ZoelSapphireOrb
+                  size={mode === 'drawer' ? 'sm' : 'md'}
+                  status={isLoading ? 'thinking' : 'idle'}
+                />
+
+                {mode === 'landing' && (
+                  <p className="text-xs text-[#5B708A] max-w-md leading-relaxed mx-auto">
+                    Ask about AmIzent courses, SAP &amp; GenAI tracks, assignments, or onboarding in English, हिंदी, or Hinglish.
+                  </p>
+                )}
+
+                {/* Prompt Suggestion Pills */}
+                <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 max-w-xl mx-auto pt-1">
+                  {suggestedPrompts.map((item) => (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={() => sendMessageText(item.prompt)}
+                      className="px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-white border border-[#DCE7F2] hover:border-[#1E75E8] text-[11px] font-semibold text-[#172B4D] hover:text-[#12457F] shadow-2xs hover:shadow-xs transition-all cursor-pointer"
+                    >
+                      {item.label}
+                    </button>
+                  ))}
                 </div>
-                <div className="flex items-center gap-1 h-3.5">
-                  <span className={`w-1 rounded-full bg-sky-300 transition-all ${voiceCallStatus === 'speaking' ? 'animate-voice-bar-1' : voiceCallStatus === 'listening' ? 'animate-voice-bar-2' : 'h-1 opacity-40'}`} />
-                  <span className={`w-1 rounded-full bg-sky-300 transition-all ${voiceCallStatus === 'speaking' ? 'animate-voice-bar-3' : voiceCallStatus === 'listening' ? 'animate-voice-bar-4' : 'h-1 opacity-40'}`} />
-                  <span className={`w-1 rounded-full bg-sky-300 transition-all ${voiceCallStatus === 'speaking' ? 'animate-voice-bar-5' : voiceCallStatus === 'listening' ? 'animate-voice-bar-1' : 'h-1 opacity-40'}`} />
-                </div>
-                <span className="text-xs font-bold text-sky-100 truncate">
-                  {voiceCallStatus === 'listening'
-                    ? 'Listening...'
-                    : voiceCallStatus === 'speaking'
-                      ? 'ZOEL Speaking...'
-                      : voiceCallStatus === 'thinking'
-                        ? 'Thinking...'
-                        : 'ZOEL Live'}
-                </span>
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0 pr-1">
-                <button
-                  type="button"
-                  onClick={() => setVoiceVisualMode('immersive')}
-                  title="Expand Live Voice Screen"
-                  className="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-[10px] font-bold text-white transition-colors cursor-pointer"
+              {/* ANCHORED BOTTOM INPUT BAR */}
+              <div className="w-full max-w-2xl mx-auto space-y-2 shrink-0 pb-1 sm:pb-2 pt-2">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    sendMessageText(input);
+                  }}
+                  className="rounded-[20px] sm:rounded-[22px] bg-white/95 backdrop-blur-xl border border-[#C8D7E8] focus-within:border-[#1E75E8] shadow-[0_12px_32px_rgba(18,69,127,0.08)] px-4 pt-3 pb-2.5 space-y-2.5 transition-colors"
                 >
-                  Expand
-                </button>
-                <button
-                  type="button"
-                  onClick={toggleListening}
-                  title={isListening ? 'Mute Mic' : 'Unmute Mic'}
-                  className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-                    isListening ? 'bg-rose-500 text-white' : 'bg-white/15 hover:bg-white/25 text-white'
-                  }`}
-                >
-                  {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5 text-sky-300" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={endVoiceCallMode}
-                  title="End Call"
-                  className="w-7 h-7 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <PhoneOff className="w-3.5 h-3.5" />
-                </button>
+                  <textarea
+                    ref={inputRef}
+                    rows={mode === 'drawer' ? 1 : 2}
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    maxLength={2000}
+                    disabled={isLoading || healthStatus === 'quota_exhausted'}
+                    placeholder={
+                      healthStatus === 'quota_exhausted'
+                        ? 'Free-tier quota reached. Open Help & Support.'
+                        : `Ask me anything, ${firstName}...`
+                    }
+                    className="w-full bg-transparent resize-none border-none outline-none text-[13px] text-[#172B4D] placeholder:text-[#8FA3B8] leading-relaxed"
+                  />
+
+                  {/* Active Voice Listening Banner */}
+                  {!isVoiceCallMode && isListening && (
+                    <div className="flex items-center justify-between px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-rose-50 to-sky-50 border border-rose-200 text-xs font-semibold text-rose-800 animate-in fade-in">
+                      <div className="flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
+                        <span>Listening... Speak in Hindi, Hinglish, or English</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={toggleListening}
+                        className="text-[11px] font-bold text-rose-700 underline cursor-pointer"
+                      >
+                        Done
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <button
+                        type="button"
+                        onClick={handleCycleLanguage}
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F4F7FB] hover:bg-[#E7F0FA] border border-[#DCE7F2] text-[11px] font-semibold text-[#172B4D] cursor-pointer transition-colors"
+                      >
+                        <Globe className="w-3.5 h-3.5 text-[#1E75E8]" />
+                        <span>{currentLangLabel}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleSupportAction}
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F4F7FB] hover:bg-[#E7F0FA] border border-[#DCE7F2] text-[11px] font-semibold text-[#172B4D] cursor-pointer transition-colors"
+                      >
+                        <LifeBuoy className="w-3.5 h-3.5 text-[#12457F]" />
+                        <span>{isPublic ? 'LMS Portal' : 'Support'}</span>
+                      </button>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={toggleListening}
+                        title={isListening ? 'Stop Listening' : 'Speak with Voice'}
+                        className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-all cursor-pointer ${isListening
+                          ? 'bg-rose-500 text-white animate-pulse shadow-sm ring-2 ring-rose-200'
+                          : 'bg-[#F4F7FB] hover:bg-[#E7F0FA] text-[#1E75E8]'
+                          }`}
+                      >
+                        {isListening ? (
+                          <MicOff className="w-4 h-4 animate-bounce" />
+                        ) : (
+                          <Mic className="w-4 h-4" />
+                        )}
+                      </button>
+
+                      <button
+                        type="submit"
+                        disabled={isLoading || !input.trim() || healthStatus === 'quota_exhausted'}
+                        aria-label="Send message"
+                        className="w-8 h-8 rounded-full bg-gradient-to-r from-[#12457F] to-[#1E75E8] hover:brightness-105 disabled:opacity-40 text-white flex items-center justify-center shadow-xs transition-all cursor-pointer disabled:cursor-not-allowed"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </form>
               </div>
             </div>
           )}
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              sendMessageText(input);
-            }}
-            className="relative z-10 px-4 sm:px-6 pb-4 pt-2 bg-gradient-to-t from-[#F4F7FB] via-[#F4F7FB]/90 to-transparent shrink-0"
-          >
-            <div className="max-w-3xl mx-auto space-y-1.5">
-              {/* Active Voice Listening Banner (only in regular non-call mode) */}
-              {!isVoiceCallMode && isListening && (
-                <div className="flex items-center justify-between px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-rose-50 to-sky-50 border border-rose-200 text-xs font-semibold text-rose-800 animate-in fade-in">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
-                    <span>Listening to your voice... Speak now in Hindi or English</span>
+          {/* VIEW 4: ACTIVE CONVERSATION */}
+          {panelTab === 'chat' && isChatMode && (
+            <>
+              <div className="relative z-10 flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-4">
+                <div className="max-w-3xl mx-auto space-y-4">
+                  {messages.map((msg, idx) => {
+                    const isLastAssistant = msg.role === 'assistant' && idx === messages.length - 1;
+
+                    if (msg.role === 'user') {
+                      return (
+                        <div key={msg.id} className="flex justify-end">
+                          <div className="max-w-[82%] rounded-2xl rounded-br-sm bg-[#12457F] text-white px-4 py-2.5 shadow-sm">
+                            <p className="text-[13px] leading-relaxed whitespace-pre-wrap break-words">
+                              {msg.content}
+                            </p>
+                            <div className="text-[9px] text-sky-200/90 text-right mt-1">
+                              {formatTimeLabel(msg.timestamp)}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    if (msg.role === 'error') {
+                      return (
+                        <div key={msg.id} className="flex justify-start">
+                          <div className="max-w-[88%] rounded-2xl rounded-bl-sm bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-900 space-y-2">
+                            <p className="leading-relaxed">{msg.content}</p>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => checkZoelHealth().then(setHealthStatus)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-rose-200 text-[11px] font-bold text-rose-700 cursor-pointer"
+                              >
+                                <RefreshCw className="w-3 h-3" />
+                                <span>Retry Check</span>
+                              </button>
+                              {msg.showSupportAction && (
+                                <button
+                                  type="button"
+                                  onClick={handleSupportAction}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#12457F] text-[11px] font-bold text-white cursor-pointer"
+                                >
+                                  <LifeBuoy className="w-3 h-3" />
+                                  <span>{isPublic ? 'Open LMS Support' : 'Human Support'}</span>
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div key={msg.id} className="flex items-start gap-2.5">
+                        <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-[#12457F] to-[#1E75E8] text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                          <Sparkles className="w-3.5 h-3.5" />
+                        </div>
+                        <div className="max-w-[86%] rounded-2xl rounded-tl-sm bg-white border border-[#DCE7F2] px-4 py-3 shadow-2xs space-y-2">
+                          <ZoelMarkdown text={msg.content} onNavigateToView={onNavigateToView} />
+
+                          {/* Feedback Confirmation (only if saved) */}
+                          {msg.feedbackSaved && (
+                            <div className="pt-1">
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[9.5px] font-bold text-emerald-700">
+                                {msg.feedbackSaved}
+                              </span>
+                            </div>
+                          )}
+
+                          {/* Actions Footer */}
+                          <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-[#64748B]">
+                            <div className="flex items-center gap-3">
+                              <button
+                                type="button"
+                                onClick={() => handleCopyMessage(msg.id, msg.content)}
+                                title="Copy"
+                                className="hover:text-[#12457F] transition-colors cursor-pointer"
+                              >
+                                {copiedId === msg.id ? (
+                                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                                ) : (
+                                  <Copy className="w-3.5 h-3.5" />
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleSaveHelpfulMemory(idx, msg)}
+                                title="Mark helpful & save to memory"
+                                className={`transition-colors cursor-pointer ${likedIds[msg.id] ? 'text-[#1E75E8]' : 'hover:text-[#12457F]'
+                                  }`}
+                              >
+                                <ThumbsUp className="w-3.5 h-3.5" />
+                              </button>
+                              {!isPublic && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setCorrectingMsgId((prev) => (prev === msg.id ? null : msg.id));
+                                    setCorrectionText('');
+                                  }}
+                                  title="Correct / Teach ZOEL"
+                                  className={`transition-colors cursor-pointer ${correctingMsgId === msg.id ? 'text-[#12457F]' : 'hover:text-[#12457F]'
+                                    }`}
+                                >
+                                  <Edit3 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => handleSpeakMessage(msg.id, msg.content)}
+                                title={speakingId === msg.id ? 'Stop' : 'Listen'}
+                                className={`transition-colors cursor-pointer ${speakingId === msg.id ? 'text-[#1E75E8]' : 'hover:text-[#12457F]'
+                                  }`}
+                              >
+                                {speakingId === msg.id ? (
+                                  <VolumeX className="w-3.5 h-3.5" />
+                                ) : (
+                                  <Volume2 className="w-3.5 h-3.5" />
+                                )}
+                              </button>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              <span className="text-[9px] text-[#8FA3B8]">
+                                {formatTimeLabel(msg.timestamp)}
+                              </span>
+                              {isLastAssistant && !isLoading && (
+                                <button
+                                  type="button"
+                                  onClick={handleRegenerateLast}
+                                  title="Regenerate"
+                                  className="hover:text-[#12457F] transition-colors cursor-pointer"
+                                >
+                                  <RotateCcw className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Inline Correction Input */}
+                          {correctingMsgId === msg.id && (
+                            <form
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                handleSubmitCorrection(idx, msg);
+                              }}
+                              className="pt-2 flex items-center gap-1.5"
+                            >
+                              <input
+                                type="text"
+                                value={correctionText}
+                                onChange={(e) => setCorrectionText(e.target.value)}
+                                placeholder="Provide verified answer or correction..."
+                                className="flex-1 px-3 py-1.5 rounded-xl bg-[#F4F7FB] border border-[#DCE7F2] text-xs text-[#172B4D] outline-none focus:border-[#1E75E8]"
+                              />
+                              <button
+                                type="submit"
+                                className="px-3 py-1.5 rounded-xl bg-[#12457F] text-white text-[11px] font-bold cursor-pointer"
+                              >
+                                Save
+                              </button>
+                            </form>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                  {/* Streaming WebLLM Preview or Typing Indicator */}
+                  {isLoading && (
+                    <div className="flex items-start gap-2.5">
+                      <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-[#12457F] to-[#1E75E8] text-white flex items-center justify-center shrink-0">
+                        <Sparkles className="w-3.5 h-3.5" />
+                      </div>
+                      {streamingReply ? (
+                        <div className="max-w-[86%] rounded-2xl rounded-tl-sm bg-white border border-[#DCE7F2] px-4 py-3 shadow-2xs">
+                          <ZoelMarkdown text={streamingReply} onNavigateToView={onNavigateToView} />
+                        </div>
+                      ) : (
+                        <div className="px-4 py-2.5 rounded-full bg-white border border-[#DCE7F2] flex items-center gap-1.5 shadow-2xs">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#12457F] animate-bounce [animation-delay:0ms]" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#1E75E8] animate-bounce [animation-delay:150ms]" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] animate-bounce [animation-delay:300ms]" />
+                          <span className="text-[11px] font-medium text-[#64748B] ml-1">
+                            {localModelReady ? 'Thinking locally...' : 'ZOEL is thinking...'}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  <div ref={messagesEndRef} />
+                </div>
+              </div>
+
+              {/* DOCKED FLOATING VOICE CAPSULE (Gemini Live / ChatGPT style) */}
+              {isVoiceCallMode && voiceVisualMode === 'docked' && (
+                <div className="relative z-30 max-w-3xl mx-auto px-4 py-2 rounded-full bg-[#12457F]/95 backdrop-blur-xl border border-sky-400/40 shadow-[0_8px_32px_rgba(18,69,127,0.28)] text-white flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-2">
+                  <div className="flex items-center gap-2.5 min-w-0 pl-1">
+                    <div className="w-6 h-6 rounded-full bg-sky-400/30 flex items-center justify-center shrink-0">
+                      <Sparkles className="w-3.5 h-3.5 text-sky-200" />
+                    </div>
+                    <div className="flex items-center gap-1 h-3.5">
+                      <span className={`w-1 rounded-full bg-sky-300 transition-all ${voiceCallStatus === 'speaking' ? 'animate-voice-bar-1' : voiceCallStatus === 'listening' ? 'animate-voice-bar-2' : 'h-1 opacity-40'}`} />
+                      <span className={`w-1 rounded-full bg-sky-300 transition-all ${voiceCallStatus === 'speaking' ? 'animate-voice-bar-3' : voiceCallStatus === 'listening' ? 'animate-voice-bar-4' : 'h-1 opacity-40'}`} />
+                      <span className={`w-1 rounded-full bg-sky-300 transition-all ${voiceCallStatus === 'speaking' ? 'animate-voice-bar-5' : voiceCallStatus === 'listening' ? 'animate-voice-bar-1' : 'h-1 opacity-40'}`} />
+                    </div>
+                    <span className="text-xs font-bold text-sky-100 truncate">
+                      {voiceCallStatus === 'listening'
+                        ? 'Listening...'
+                        : voiceCallStatus === 'speaking'
+                          ? 'ZOEL Speaking...'
+                          : voiceCallStatus === 'thinking'
+                            ? 'Thinking...'
+                            : 'ZOEL Live'}
+                    </span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={toggleListening}
-                    className="text-[11px] font-bold text-rose-700 underline cursor-pointer"
-                  >
-                    Done
-                  </button>
+
+                  <div className="flex items-center gap-1.5 shrink-0 pr-1">
+                    <button
+                      type="button"
+                      onClick={() => setVoiceVisualMode('immersive')}
+                      title="Expand Live Voice Screen"
+                      className="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-[10px] font-bold text-white transition-colors cursor-pointer"
+                    >
+                      Expand
+                    </button>
+                    <button
+                      type="button"
+                      onClick={toggleListening}
+                      title={isListening ? 'Mute Mic' : 'Unmute Mic'}
+                      className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors cursor-pointer ${isListening ? 'bg-rose-500 text-white' : 'bg-white/15 hover:bg-white/25 text-white'
+                        }`}
+                    >
+                      {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5 text-sky-300" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={endVoiceCallMode}
+                      title="End Call"
+                      className="w-7 h-7 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <PhoneOff className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
               )}
 
-              <div className="flex items-center gap-2 rounded-full bg-white border border-[#C8D7E8] focus-within:border-[#1E75E8] px-3.5 py-2 shadow-sm transition-colors">
-                <button
-                  type="button"
-                  onClick={handleCycleLanguage}
-                  title={`Language: ${currentLangLabel}`}
-                  className="px-2.5 py-1 rounded-full bg-[#F4F7FB] hover:bg-[#E7F0FA] text-[10px] font-bold text-[#12457F] shrink-0 cursor-pointer"
-                >
-                  {currentLangLabel}
-                </button>
-
-                <textarea
-                  ref={inputRef}
-                  rows={1}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  maxLength={2000}
-                  disabled={isLoading || healthStatus === 'quota_exhausted'}
-                  placeholder={
-                    isListening
-                      ? 'Listening to your voice...'
-                      : healthStatus === 'quota_exhausted'
-                        ? 'Free quota reached...'
-                        : 'Ask me anything or click Mic to talk...'
-                  }
-                  className="flex-1 bg-transparent resize-none border-none outline-none text-xs text-[#172B4D] placeholder:text-[#8FA3B8] max-h-24 leading-relaxed disabled:opacity-60"
-                />
-
-                <button
-                  type="button"
-                  onClick={toggleListening}
-                  title={isListening ? 'Stop Listening' : 'Speak with Voice'}
-                  className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-all cursor-pointer ${
-                    isListening
-                      ? 'bg-rose-500 text-white animate-pulse shadow-sm ring-2 ring-rose-200'
-                      : 'bg-[#F4F7FB] hover:bg-[#E7F0FA] text-[#12457F]'
-                  }`}
-                >
-                  {isListening ? (
-                    <MicOff className="w-3.5 h-3.5 animate-bounce" />
-                  ) : (
-                    <Mic className="w-3.5 h-3.5 text-[#1E75E8]" />
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  sendMessageText(input);
+                }}
+                className="relative z-10 px-4 sm:px-6 pb-4 pt-2 bg-gradient-to-t from-[#F4F7FB] via-[#F4F7FB]/90 to-transparent shrink-0"
+              >
+                <div className="max-w-3xl mx-auto space-y-1.5">
+                  {/* Active Voice Listening Banner (only in regular non-call mode) */}
+                  {!isVoiceCallMode && isListening && (
+                    <div className="flex items-center justify-between px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-rose-50 to-sky-50 border border-rose-200 text-xs font-semibold text-rose-800 animate-in fade-in">
+                      <div className="flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
+                        <span>Listening to your voice... Speak now in Hindi or English</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={toggleListening}
+                        className="text-[11px] font-bold text-rose-700 underline cursor-pointer"
+                      >
+                        Done
+                      </button>
+                    </div>
                   )}
-                </button>
 
-                <button
-                  type="submit"
-                  disabled={isLoading || !input.trim() || healthStatus === 'quota_exhausted'}
-                  aria-label="Send message"
-                  className="w-8 h-8 rounded-full bg-gradient-to-r from-[#12457F] to-[#1E75E8] hover:brightness-105 disabled:opacity-35 text-white flex items-center justify-center shrink-0 transition-all cursor-pointer disabled:cursor-not-allowed"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                </button>
-              </div>
+                  <div className="flex items-center gap-2 rounded-full bg-white border border-[#C8D7E8] focus-within:border-[#1E75E8] px-3.5 py-2 shadow-sm transition-colors">
+                    <button
+                      type="button"
+                      onClick={handleCycleLanguage}
+                      title={`Language: ${currentLangLabel}`}
+                      className="px-2.5 py-1 rounded-full bg-[#F4F7FB] hover:bg-[#E7F0FA] text-[10px] font-bold text-[#12457F] shrink-0 cursor-pointer"
+                    >
+                      {currentLangLabel}
+                    </button>
 
-              <div className="flex items-center justify-between px-2 text-[10px] text-[#64748B]">
-                <span>Never share passwords or OTPs</span>
-                <button
-                  type="button"
-                  onClick={handleSupportAction}
-                  className="font-semibold text-[#12457F] hover:underline cursor-pointer"
-                >
-                  Need human support?
-                </button>
-              </div>
-            </div>
-          </form>
-        </>
-      )}
+                    <textarea
+                      ref={inputRef}
+                      rows={1}
+                      value={input}
+                      onChange={(e) => setInput(e.target.value)}
+                      onKeyDown={handleKeyDown}
+                      maxLength={2000}
+                      disabled={isLoading || healthStatus === 'quota_exhausted'}
+                      placeholder={
+                        isListening
+                          ? 'Listening to your voice...'
+                          : healthStatus === 'quota_exhausted'
+                            ? 'Free quota reached...'
+                            : 'Ask me anything or click Mic to talk...'
+                      }
+                      className="flex-1 bg-transparent resize-none border-none outline-none text-xs text-[#172B4D] placeholder:text-[#8FA3B8] max-h-24 leading-relaxed disabled:opacity-60"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={toggleListening}
+                      title={isListening ? 'Stop Listening' : 'Speak with Voice'}
+                      className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-all cursor-pointer ${isListening
+                        ? 'bg-rose-500 text-white animate-pulse shadow-sm ring-2 ring-rose-200'
+                        : 'bg-[#F4F7FB] hover:bg-[#E7F0FA] text-[#12457F]'
+                        }`}
+                    >
+                      {isListening ? (
+                        <MicOff className="w-3.5 h-3.5 animate-bounce" />
+                      ) : (
+                        <Mic className="w-3.5 h-3.5 text-[#1E75E8]" />
+                      )}
+                    </button>
+
+                    <button
+                      type="submit"
+                      disabled={isLoading || !input.trim() || healthStatus === 'quota_exhausted'}
+                      aria-label="Send message"
+                      className="w-8 h-8 rounded-full bg-gradient-to-r from-[#12457F] to-[#1E75E8] hover:brightness-105 disabled:opacity-35 text-white flex items-center justify-center shrink-0 transition-all cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      <Send className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-between px-2 text-[10px] text-[#64748B]">
+                    <span>Never share passwords or OTPs</span>
+                    <button
+                      type="button"
+                      onClick={handleSupportAction}
+                      className="font-semibold text-[#12457F] hover:underline cursor-pointer"
+                    >
+                      Need human support?
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </>
+          )}
         </>
       )}
     </div>

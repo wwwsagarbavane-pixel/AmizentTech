@@ -65,22 +65,22 @@ export const AdminEnrollmentsPage: React.FC = () => {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md flex items-center rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs">
-          <Search className="w-4 h-4 text-slate-400 shrink-0 mr-2" />
+      <div className="bg-white p-4 rounded-2xl border border-[#C8D7E8] shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="relative flex-1 max-w-md flex items-center rounded-xl border border-slate-300 bg-[#F8FBFF] focus-within:bg-white focus-within:border-[#2563EB] focus-within:ring-2 focus-within:ring-blue-500/15 px-3.5 py-2 text-xs transition-all">
+          <Search className="w-4 h-4 text-[#2563EB] shrink-0 mr-2" />
           <input
             type="text"
             placeholder="Search enrollment by student or course..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-transparent border-none outline-none font-medium text-slate-800 placeholder:text-slate-400"
+            className="w-full bg-transparent border-none outline-none font-semibold text-[#0F172A] placeholder:text-slate-400"
           />
         </div>
 
         <select
           value={courseFilter}
           onChange={(e) => setCourseFilter(e.target.value)}
-          className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white outline-none cursor-pointer"
+          className="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold text-[#0F172A] bg-white hover:border-[#2563EB] outline-none cursor-pointer"
         >
           <option value="all">All Courses</option>
           {courses.map(c => (
@@ -90,10 +90,10 @@ export const AdminEnrollmentsPage: React.FC = () => {
       </div>
 
       {/* Enrollments Table */}
-      <div className="bg-white rounded-3xl border border-slate-100 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-3xl border border-[#C8D7E8] shadow-[0_4px_24px_rgba(18,69,127,0.06)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F8FAFC] border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-wider">
+            <thead className="bg-[#F1F6FC] border-b border-[#D6E2F0] text-[10px] font-black text-[#334155] uppercase tracking-wider">
               <tr>
                 <th className="py-4 px-6 font-black">Student</th>
                 <th className="py-4 px-4 font-black">Enrolled Course</th>
@@ -103,10 +103,10 @@ export const AdminEnrollmentsPage: React.FC = () => {
                 <th className="py-4 px-6 font-black text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-200/80">
               {filteredEnrollments.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-slate-400 font-medium">
+                  <td colSpan={6} className="py-12 text-center text-slate-500 font-semibold">
                     No enrollments found.
                   </td>
                 </tr>
@@ -116,18 +116,18 @@ export const AdminEnrollmentsPage: React.FC = () => {
                   const course = courses.find(c => c.id === enr.courseId);
 
                   return (
-                    <tr key={enr.id} className="hover:bg-slate-50/70 transition-colors">
+                    <tr key={enr.id} className="hover:bg-[#F8FBFF] transition-colors">
                       {/* Student */}
                       <td className="py-4 px-6">
                         <div className="flex items-center gap-3">
                           <img
                             src={student?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=250'}
                             alt={student?.name || 'Student'}
-                            className="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0"
+                            className="w-9 h-9 rounded-full object-cover border border-slate-300 shrink-0 shadow-sm"
                           />
                           <div>
-                            <p className="font-bold text-slate-900">{student?.name || 'Verified Learner'}</p>
-                            <p className="text-[11px] text-slate-400">{student?.email}</p>
+                            <p className="font-bold text-[#0F172A]">{student?.name || 'Verified Learner'}</p>
+                            <p className="text-[11px] text-[#475569] font-medium">{student?.email}</p>
                           </div>
                         </div>
                       </td>
@@ -135,8 +135,8 @@ export const AdminEnrollmentsPage: React.FC = () => {
                       {/* Course */}
                       <td className="py-4 px-4">
                         <div className="min-w-0 max-w-[240px]">
-                          <p className="font-bold text-slate-900 truncate">{course?.title || enr.courseId}</p>
-                          <span className="text-[10px] text-slate-400 block">{course?.category}</span>
+                          <p className="font-bold text-[#0F172A] truncate">{course?.title || enr.courseId}</p>
+                          <span className="text-[10px] text-[#1D4ED8] font-bold block">{course?.category}</span>
                         </div>
                       </td>
 
@@ -144,14 +144,14 @@ export const AdminEnrollmentsPage: React.FC = () => {
                       <td className="py-4 px-4">
                         <div className="w-28 space-y-1">
                           <div className="flex items-center justify-between text-[11px] font-bold">
-                            <span className="text-slate-700">{enr.progressPercent}%</span>
-                            <span className="text-slate-400 text-[10px]">
+                            <span className="text-[#0F172A]">{enr.progressPercent}%</span>
+                            <span className="text-[#475569] text-[10px]">
                               {enr.completedLessonIds.length} done
                             </span>
                           </div>
-                          <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                          <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-gradient-to-r from-[#2563EB] to-emerald-500"
+                              className="h-full rounded-full bg-gradient-to-r from-[#2563EB] to-[#059669]"
                               style={{ width: `${enr.progressPercent}%` }}
                             />
                           </div>
@@ -159,7 +159,7 @@ export const AdminEnrollmentsPage: React.FC = () => {
                       </td>
 
                       {/* Enrolled Date */}
-                      <td className="py-4 px-4 text-slate-500 text-[11px]">
+                      <td className="py-4 px-4 text-[#475569] font-semibold text-[11px]">
                         {enr.enrolledAt}
                       </td>
 

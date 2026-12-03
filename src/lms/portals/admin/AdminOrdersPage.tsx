@@ -151,28 +151,27 @@ export const AdminOrdersPage: React.FC<AdminOrdersPageProps> = ({
         </div>
       )}
 
-      {/* 1. Header (Compact, Sleek & Modern - matching Admin Dashboard) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
+      {/* 1. Header */}
+      <div className="bg-white p-6 rounded-3xl border border-[#C8D7E8] shadow-[0_4px_20px_rgba(18,69,127,0.05)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-black text-[#0B1B2B] tracking-tight">
-              Orders &amp; Financial Governance
-            </h1>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#EBF4FF] text-[#2B62EE] text-[10px] font-bold">
-              Audited
+            <span className="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[10px] font-black uppercase text-[#1D4ED8] tracking-wider">
+              Financial Governance • Audited
             </span>
           </div>
-          <p className="text-xs text-[#758EA8] font-medium mt-0.5">
+          <h1 className="text-2xl font-black text-[#0F172A] tracking-tight mt-1.5">
+            Orders &amp; Financial Governance
+          </h1>
+          <p className="text-xs text-[#475569] font-medium mt-0.5">
             Student course enrollments, automated GST invoicing, gateway settlements, and refund approvals.
           </p>
         </div>
 
-        {/* Action Button: Black capsule */}
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handleExportCSV}
-            className="px-4 py-2 rounded-full bg-[#0B1B2B] hover:bg-black text-white text-xs font-bold shadow-xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+            className="px-5 py-2.5 rounded-full bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
           >
             <Download className="w-3.5 h-3.5 text-sky-400" />
             <span>Export CSV</span>
@@ -180,61 +179,61 @@ export const AdminOrdersPage: React.FC<AdminOrdersPageProps> = ({
         </div>
       </div>
 
-      {/* 2. 4 KPI Summary Cards (Pure AmIzent Dashboard Style) */}
+      {/* 2. 4 KPI Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         
         {/* Gross Revenue INR */}
-        <div className="p-5 rounded-2xl bg-white border border-slate-100 shadow-xs hover:shadow-md transition-all">
-          <div className="flex items-center justify-between text-slate-400 mb-1.5">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Domestic Revenue</span>
-            <TrendingUp className="w-4 h-4 text-[#2B62EE]" />
+        <div className="p-5 rounded-2xl bg-white border border-[#C8D7E8] shadow-sm hover:shadow-md transition-all">
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="text-[10px] font-black uppercase tracking-wider text-[#475569]">Domestic Revenue</span>
+            <TrendingUp className="w-4 h-4 text-[#1D4ED8]" />
           </div>
-          <div className="text-2xl sm:text-3xl font-black text-[#0B1B2B] tracking-tight font-mono">
+          <div className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight font-mono">
             ₹{metrics.totalINR.toLocaleString()}
           </div>
-          <div className="text-[11px] text-emerald-600 font-bold mt-1">
+          <div className="text-[11px] text-emerald-700 font-bold mt-1">
             Includes 18% GST • Razorpay
           </div>
         </div>
 
         {/* International USD */}
-        <div className="p-5 rounded-2xl bg-white border border-slate-100 shadow-xs hover:shadow-md transition-all">
-          <div className="flex items-center justify-between text-slate-400 mb-1.5">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Global Revenue</span>
-            <CreditCard className="w-4 h-4 text-[#2B62EE]" />
+        <div className="p-5 rounded-2xl bg-white border border-[#C8D7E8] shadow-sm hover:shadow-md transition-all">
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="text-[10px] font-black uppercase tracking-wider text-[#475569]">Global Revenue</span>
+            <CreditCard className="w-4 h-4 text-[#1D4ED8]" />
           </div>
-          <div className="text-2xl sm:text-3xl font-black text-[#0B1B2B] tracking-tight font-mono">
+          <div className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight font-mono">
             ${metrics.totalUSD.toLocaleString()}
           </div>
-          <div className="text-[11px] text-slate-500 font-medium mt-1">
+          <div className="text-[11px] text-[#475569] font-semibold mt-1">
             Settled via Stripe
           </div>
         </div>
 
         {/* Paid Students */}
-        <div className="p-5 rounded-2xl bg-white border border-slate-100 shadow-xs hover:shadow-md transition-all">
-          <div className="flex items-center justify-between text-slate-400 mb-1.5">
-            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600">Paid Enrollments</span>
-            <Users className="w-4 h-4 text-emerald-500" />
+        <div className="p-5 rounded-2xl bg-white border border-[#C8D7E8] shadow-sm hover:shadow-md transition-all">
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700">Paid Enrollments</span>
+            <Users className="w-4 h-4 text-emerald-600" />
           </div>
-          <div className="text-2xl sm:text-3xl font-black text-emerald-600 tracking-tight font-mono">
+          <div className="text-2xl sm:text-3xl font-black text-emerald-700 tracking-tight font-mono">
             {metrics.paidCount}
           </div>
-          <div className="text-[11px] text-slate-500 font-medium mt-1">
+          <div className="text-[11px] text-[#475569] font-semibold mt-1">
             {metrics.pendingOrders} pending settlements
           </div>
         </div>
 
         {/* Refund Queue */}
-        <div className="p-5 rounded-2xl bg-white border border-slate-100 shadow-xs hover:shadow-md transition-all">
-          <div className="flex items-center justify-between text-slate-400 mb-1.5">
-            <span className="text-[10px] font-black uppercase tracking-wider text-amber-600">Refund Requests</span>
-            <RotateCcw className="w-4 h-4 text-amber-500" />
+        <div className="p-5 rounded-2xl bg-white border border-[#C8D7E8] shadow-sm hover:shadow-md transition-all">
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="text-[10px] font-black uppercase tracking-wider text-amber-700">Refund Requests</span>
+            <RotateCcw className="w-4 h-4 text-amber-600" />
           </div>
-          <div className="text-2xl sm:text-3xl font-black text-amber-600 tracking-tight font-mono">
+          <div className="text-2xl sm:text-3xl font-black text-amber-700 tracking-tight font-mono">
             {metrics.pendingRefunds}
           </div>
-          <div className="text-[11px] text-slate-500 font-medium mt-1">
+          <div className="text-[11px] text-[#475569] font-semibold mt-1">
             7-Day policy check
           </div>
         </div>
@@ -242,17 +241,17 @@ export const AdminOrdersPage: React.FC<AdminOrdersPageProps> = ({
       </div>
 
       {/* 3. Filter & Tab Capsule Switcher */}
-      <div className="bg-white p-3 sm:p-4 rounded-2xl border border-slate-100 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div className="bg-white p-3 sm:p-4 rounded-2xl border border-[#C8D7E8] shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         
         {/* Navigation Capsule Pills */}
-        <div className="flex items-center gap-1.5 p-1 rounded-full bg-[#F1F5F9] text-xs font-bold shrink-0">
+        <div className="flex items-center gap-1.5 p-1 rounded-full bg-[#F1F6FC] border border-[#D6E2F0] text-xs font-bold shrink-0">
           <button
             type="button"
             onClick={() => setActiveTab('orders')}
             className={`px-4 py-1.5 rounded-full transition-all cursor-pointer ${
               activeTab === 'orders'
-                ? 'bg-[#0B1B2B] text-white shadow-xs'
-                : 'text-slate-600 hover:text-[#0B1B2B]'
+                ? 'bg-[#1D4ED8] text-white shadow-sm'
+                : 'text-[#334155] hover:text-[#0F172A]'
             }`}
           >
             All Orders ({orders.length})
@@ -263,13 +262,13 @@ export const AdminOrdersPage: React.FC<AdminOrdersPageProps> = ({
             onClick={() => setActiveTab('refunds')}
             className={`px-4 py-1.5 rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'refunds'
-                ? 'bg-[#0B1B2B] text-white shadow-xs'
-                : 'text-slate-600 hover:text-[#0B1B2B]'
+                ? 'bg-[#1D4ED8] text-white shadow-sm'
+                : 'text-[#334155] hover:text-[#0F172A]'
             }`}
           >
             <span>Refund Queue</span>
             {metrics.pendingRefunds > 0 && (
-              <span className="w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center">
+              <span className="w-4 h-4 rounded-full bg-rose-600 text-white text-[9px] font-black flex items-center justify-center">
                 {metrics.pendingRefunds}
               </span>
             )}
@@ -279,13 +278,13 @@ export const AdminOrdersPage: React.FC<AdminOrdersPageProps> = ({
         {/* Search & Select Filters */}
         <div className="flex items-center gap-2 flex-1 max-w-md ml-auto">
           <div className="relative flex-1">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[#2563EB] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Search by student, order ID, course..."
-              className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 bg-[#F8FAFC] text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:border-[#2B62EE] outline-none"
+              className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 bg-[#F8FBFF] text-xs font-semibold text-[#0F172A] placeholder-slate-400 focus:bg-white focus:border-[#2563EB] outline-none"
             />
           </div>
 
@@ -293,7 +292,7 @@ export const AdminOrdersPage: React.FC<AdminOrdersPageProps> = ({
             <select
               value={statusFilter}
               onChange={e => setStatusFilter(e.target.value as any)}
-              className="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-[#F8FAFC] text-xs font-bold text-slate-700 outline-none cursor-pointer"
+              className="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-[#0F172A] outline-none cursor-pointer"
             >
               <option value="ALL">Status: All</option>
               <option value="PAID">Paid</option>
@@ -307,10 +306,10 @@ export const AdminOrdersPage: React.FC<AdminOrdersPageProps> = ({
 
       {/* 4. Table Surface */}
       {activeTab === 'orders' ? (
-        <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-100 shadow-xs overflow-hidden">
+        <div className="bg-white rounded-3xl border border-[#C8D7E8] shadow-[0_4px_24px_rgba(18,69,127,0.06)] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#F8FAFC] border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-wider">
+              <thead className="bg-[#F1F6FC] border-b border-[#D6E2F0] text-[10px] font-black text-[#334155] uppercase tracking-wider">
                 <tr>
                   <th className="py-4 px-5">Order ID</th>
                   <th className="py-4 px-5">Course &amp; Cohort</th>
@@ -322,10 +321,10 @@ export const AdminOrdersPage: React.FC<AdminOrdersPageProps> = ({
                   <th className="py-4 px-5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-medium">
+              <tbody className="divide-y divide-slate-200/80 font-medium">
                 {filteredOrders.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-12 text-center text-slate-400 font-medium">
+                    <td colSpan={8} className="py-12 text-center text-slate-500 font-semibold">
                       No orders found matching the filter criteria.
                     </td>
                   </tr>
@@ -334,28 +333,28 @@ export const AdminOrdersPage: React.FC<AdminOrdersPageProps> = ({
                     const inv = invoices.find(i => i.orderId === order.id);
 
                     return (
-                      <tr key={order.id} className="hover:bg-slate-50/70 transition-colors">
-                        <td className="py-4 px-5 font-mono font-bold text-slate-900">
+                      <tr key={order.id} className="hover:bg-[#F8FBFF] transition-colors">
+                        <td className="py-4 px-5 font-mono font-bold text-[#0F172A]">
                           {order.id}
                         </td>
                         <td className="py-4 px-5">
-                          <p className="font-bold text-slate-900">{order.courseTitle}</p>
-                          <p className="text-[11px] text-slate-400 mt-0.5">
+                          <p className="font-bold text-[#0F172A]">{order.courseTitle}</p>
+                          <p className="text-[11px] text-[#475569] font-medium mt-0.5">
                             {order.batchName || 'Self-Paced Track'}
                           </p>
                         </td>
                         <td className="py-4 px-4">
-                          <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[10px]">
+                          <span className="px-2.5 py-0.5 rounded-md bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] font-bold text-[10px]">
                             {order.gateway}
                           </span>
                         </td>
-                        <td className="py-4 px-4 text-slate-500 text-[11px]">
+                        <td className="py-4 px-4 text-[#475569] font-semibold text-[11px]">
                           {order.createdAt ? new Date(order.createdAt).toLocaleDateString() : 'Recent'}
                         </td>
-                        <td className="py-4 px-4 font-bold text-slate-900 font-mono">
+                        <td className="py-4 px-4 font-bold text-[#0F172A] font-mono">
                           {order.currency === 'INR' ? '₹' : '$'}{order.amount.toLocaleString()}
                         </td>
-                        <td className="py-4 px-4 font-mono font-bold text-[#2B62EE]">
+                        <td className="py-4 px-4 font-mono font-bold text-[#1D4ED8]">
                           {order.invoiceNumber || inv?.invoiceNumber || '-'}
                         </td>
                         <td className="py-4 px-4">

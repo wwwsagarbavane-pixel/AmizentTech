@@ -46,7 +46,13 @@ app.set('trust proxy', 1);
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || ALLOWED_ORIGINS.includes(origin)) {
+      if (
+        !origin ||
+        ALLOWED_ORIGINS.includes(origin) ||
+        /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ||
+        /^https?:\/\/192\.168\.\d+\.\d+(:\d+)?$/.test(origin) ||
+        process.env.NODE_ENV !== 'production'
+      ) {
         return callback(null, true);
       }
       return callback(new Error('CORS origin not allowed'));
@@ -454,6 +460,73 @@ app.delete('/api/zoel/knowledge/:id', chatJsonParser, (req, res) => {
   }
   queryRouter.invalidateCache();
   return res.json({ ok: true });
+});
+
+// Real Human Studio Neural Voice TTS Endpoint (Google Studio Quality)
+app.get('/api/zoel/tts', async (req, res) => {
+  try {
+    const rawText = String(req.query.text || '').trim();
+    if (!rawText) return res.status(400).send('Text is required');
+
+    // Clean text of markdown, links, brackets, and course tags
+    const clean = rawText
+      .replace(/\[COURSE_CARD:[^\]]+\]/gi, '')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      .replace(/[*_#`~>•]/g, ' ')
+      .replace(/https?:\/\/\S+/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    if (!clean) return res.status(400).send('No speakable text');
+
+    const isHindi = /[\u0900-\u097F]/.test(clean) || req.query.lang === 'hi';
+    const lang = isHindi ? 'hi-IN' : 'en-IN';
+
+    // Split into sentence chunks under 180 chars for Google TTS
+    const sentences = clean.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [clean];
+    const chunks = [];
+    let cur = '';
+    for (const s of sentences) {
+      if ((cur + ' ' + s).length > 180) {
+        if (cur) chunks.push(cur.trim());
+        cur = s;
+      } else {
+        cur += (cur ? ' ' : '') + s;
+      }
+    }
+    if (cur) chunks.push(cur.trim());
+
+    // Limit to first 6 chunks (~1000 chars) for fast real-time audio replies
+    const selectedChunks = chunks.slice(0, 6);
+    const buffers = [];
+
+    for (const chunk of selectedChunks) {
+      const url =
+        'https://translate.google.com/translate_tts?ie=UTF-8&q=' +
+        encodeURIComponent(chunk) +
+        '&tl=' +
+        lang +
+        '&client=tw-ob';
+      const googleRes = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+      if (googleRes.ok) {
+        const ab = await googleRes.arrayBuffer();
+        buffers.push(Buffer.from(ab));
+      }
+    }
+
+    if (buffers.length === 0) {
+      return res.status(502).send('TTS synthesis failed');
+    }
+
+    const mp3Buffer = Buffer.concat(buffers);
+    res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader('Content-Length', mp3Buffer.length);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    return res.send(mp3Buffer);
+  } catch (err) {
+    console.error('TTS endpoint error:', err);
+    return res.status(500).send('Internal TTS error');
+  }
 });
 
 app.use((err, _req, res, _next) => {

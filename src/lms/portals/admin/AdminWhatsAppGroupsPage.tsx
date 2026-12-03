@@ -103,24 +103,24 @@ export const AdminWhatsAppGroupsPage: React.FC = () => {
     <div className="space-y-6 animate-in fade-in duration-300">
       
       {/* Top Banner */}
-      <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white p-6 rounded-3xl border border-[#C8D7E8] shadow-[0_4px_20px_rgba(18,69,127,0.05)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-black uppercase text-emerald-600 tracking-wider">
+            <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-black uppercase text-emerald-700 tracking-wider">
               Student Community Linkage
             </span>
           </div>
-          <h1 className="text-2xl font-black text-[#0F172A] tracking-tight mt-0.5">
+          <h1 className="text-2xl font-black text-[#0F172A] tracking-tight mt-1.5">
             WhatsApp Group Link Management
           </h1>
-          <p className="text-xs text-slate-500 font-medium">
+          <p className="text-xs text-[#475569] font-medium mt-0.5">
             Connect students to dedicated course cohorts, mentor Q&A channels, and peer study groups.
           </p>
         </div>
 
         <button
           onClick={handleOpenAdd}
-          className="px-5 py-3 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-emerald-600 text-white text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 shrink-0"
+          className="px-5 py-3 rounded-full bg-[#059669] hover:bg-[#047857] text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 shrink-0"
         >
           <Plus className="w-4 h-4 stroke-[3]" />
           <span>Add WhatsApp Group</span>
@@ -134,18 +134,18 @@ export const AdminWhatsAppGroupsPage: React.FC = () => {
           return (
             <div
               key={group.id}
-              className={`p-5 rounded-3xl border bg-white shadow-xs hover:shadow-md transition-all flex flex-col justify-between space-y-4 ${
-                isActive ? 'border-slate-100' : 'opacity-65 border-slate-200 bg-slate-50/50'
+              className={`p-5 rounded-3xl border bg-white shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4 ${
+                isActive ? 'border-[#C8D7E8]' : 'opacity-70 border-slate-300 bg-slate-50/70'
               }`}
             >
               {/* Header */}
               <div className="space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center">
                       <MessageSquare className="w-4 h-4 fill-emerald-100" />
                     </div>
-                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-[#475569]">
                       WhatsApp Community
                     </span>
                   </div>
@@ -155,25 +155,25 @@ export const AdminWhatsAppGroupsPage: React.FC = () => {
                     title="Click to toggle active state"
                     className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                       isActive 
-                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
-                        : 'bg-slate-200 text-slate-600 hover:bg-slate-300'
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100'
+                        : 'bg-slate-200 text-slate-700 hover:bg-slate-300'
                     }`}
                   >
-                    <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+                    <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-600' : 'bg-slate-500'}`} />
                     <span>{isActive ? 'Active' : 'Inactive'}</span>
                   </button>
                 </div>
 
                 <div>
-                  <span className="text-[11px] font-bold text-slate-400 block truncate">
+                  <span className="text-[11px] font-bold text-[#1D4ED8] block truncate">
                     {group.courseTitle}
                   </span>
-                  <h3 className="text-sm font-black text-slate-900 tracking-tight mt-0.5">
+                  <h3 className="text-sm font-black text-[#0F172A] tracking-tight mt-0.5">
                     {group.groupName}
                   </h3>
                 </div>
 
-                <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">
+                <p className="text-xs text-[#475569] leading-relaxed line-clamp-2">
                   {group.description}
                 </p>
               </div>

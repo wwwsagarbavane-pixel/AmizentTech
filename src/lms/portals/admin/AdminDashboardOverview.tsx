@@ -86,79 +86,79 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({ 
         {/* Total Courses */}
         <div 
           onClick={() => onNavigate('admin_courses')}
-          className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-100 shadow-xs hover:shadow-md transition-all cursor-pointer group"
+          className="p-4 sm:p-5 rounded-2xl bg-white border border-[#C8D7E8] shadow-sm hover:shadow-md hover:border-[#2563EB] transition-all cursor-pointer group"
         >
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Total Courses</span>
-            <BookOpen className="w-4 h-4 text-[#2563EB] group-hover:scale-110 transition-transform" />
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[10px] font-black uppercase tracking-wider text-[#475569]">Total Courses</span>
+            <BookOpen className="w-4 h-4 text-[#1D4ED8] group-hover:scale-110 transition-transform" />
           </div>
           <div className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">{totalCourses}</div>
-          <div className="text-[11px] text-slate-500 font-medium mt-1">Full curriculum catalog</div>
+          <div className="text-[11px] text-[#475569] font-semibold mt-1">Full curriculum catalog</div>
         </div>
 
         {/* Published Courses */}
         <div 
           onClick={() => onNavigate('admin_courses')}
-          className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-100 shadow-xs hover:shadow-md transition-all cursor-pointer group"
+          className="p-4 sm:p-5 rounded-2xl bg-white border border-[#C8D7E8] shadow-sm hover:shadow-md hover:border-emerald-400 transition-all cursor-pointer group"
         >
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600">Published</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-500 group-hover:scale-110 transition-transform" />
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700">Published</span>
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 group-hover:scale-110 transition-transform" />
           </div>
-          <div className="text-2xl sm:text-3xl font-black text-emerald-600 tracking-tight">{publishedCourses}</div>
-          <div className="text-[11px] text-slate-500 font-medium mt-1">Live on Student Portal</div>
+          <div className="text-2xl sm:text-3xl font-black text-emerald-700 tracking-tight">{publishedCourses}</div>
+          <div className="text-[11px] text-[#475569] font-semibold mt-1">Live on Student Portal</div>
         </div>
 
         {/* Draft Courses */}
         <div 
           onClick={() => onNavigate('admin_courses')}
-          className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-100 shadow-xs hover:shadow-md transition-all cursor-pointer group"
+          className="p-4 sm:p-5 rounded-2xl bg-white border border-[#C8D7E8] shadow-sm hover:shadow-md hover:border-amber-400 transition-all cursor-pointer group"
         >
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-amber-600">Drafts</span>
-            <FileEdit className="w-4 h-4 text-amber-500 group-hover:scale-110 transition-transform" />
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[10px] font-black uppercase tracking-wider text-amber-700">Drafts</span>
+            <FileEdit className="w-4 h-4 text-amber-600 group-hover:scale-110 transition-transform" />
           </div>
-          <div className="text-2xl sm:text-3xl font-black text-amber-600 tracking-tight">{draftCourses}</div>
-          <div className="text-[11px] text-slate-500 font-medium mt-1">In curriculum review</div>
+          <div className="text-2xl sm:text-3xl font-black text-amber-700 tracking-tight">{draftCourses}</div>
+          <div className="text-[11px] text-[#475569] font-semibold mt-1">In curriculum review</div>
         </div>
 
         {/* Total Students */}
         <div 
           onClick={() => onNavigate('admin_students')}
-          className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-100 shadow-xs hover:shadow-md transition-all cursor-pointer group"
+          className="p-4 sm:p-5 rounded-2xl bg-white border border-[#C8D7E8] shadow-sm hover:shadow-md hover:border-indigo-400 transition-all cursor-pointer group"
         >
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-indigo-600">Total Students</span>
-            <GraduationCap className="w-4 h-4 text-indigo-500 group-hover:scale-110 transition-transform" />
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700">Total Students</span>
+            <GraduationCap className="w-4 h-4 text-indigo-600 group-hover:scale-110 transition-transform" />
           </div>
           <div className="text-2xl sm:text-3xl font-black text-indigo-700 tracking-tight">{totalStudents}</div>
-          <div className="text-[11px] text-slate-500 font-medium mt-1">Active verified learners</div>
+          <div className="text-[11px] text-[#475569] font-semibold mt-1">Active verified learners</div>
         </div>
 
         {/* Total Enrollments */}
         <div 
           onClick={() => onNavigate('admin_enrollments')}
-          className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-100 shadow-xs hover:shadow-md transition-all cursor-pointer group"
+          className="p-4 sm:p-5 rounded-2xl bg-white border border-[#C8D7E8] shadow-sm hover:shadow-md hover:border-[#2563EB] transition-all cursor-pointer group"
         >
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-blue-600">Enrollments</span>
-            <FileCheck2 className="w-4 h-4 text-blue-500 group-hover:scale-110 transition-transform" />
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[10px] font-black uppercase tracking-wider text-[#1D4ED8]">Enrollments</span>
+            <FileCheck2 className="w-4 h-4 text-[#1D4ED8] group-hover:scale-110 transition-transform" />
           </div>
-          <div className="text-2xl sm:text-3xl font-black text-blue-600 tracking-tight">{totalEnrollmentsCount}</div>
-          <div className="text-[11px] text-slate-500 font-medium mt-1">Course admissions</div>
+          <div className="text-2xl sm:text-3xl font-black text-[#1D4ED8] tracking-tight">{totalEnrollmentsCount}</div>
+          <div className="text-[11px] text-[#475569] font-semibold mt-1">Course admissions</div>
         </div>
 
         {/* WhatsApp Groups */}
         <div 
           onClick={() => onNavigate('admin_whatsapp_groups')}
-          className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-100 shadow-xs hover:shadow-md transition-all cursor-pointer group"
+          className="p-4 sm:p-5 rounded-2xl bg-white border border-[#C8D7E8] shadow-sm hover:shadow-md hover:border-emerald-400 transition-all cursor-pointer group"
         >
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600">WhatsApp Groups</span>
-            <MessageSquare className="w-4 h-4 text-emerald-500 group-hover:scale-110 transition-transform" />
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700">WhatsApp Groups</span>
+            <MessageSquare className="w-4 h-4 text-emerald-600 group-hover:scale-110 transition-transform" />
           </div>
-          <div className="text-2xl sm:text-3xl font-black text-emerald-600 tracking-tight">{activeWhatsAppCount}</div>
-          <div className="text-[11px] text-slate-500 font-medium mt-1">Active course cohorts</div>
+          <div className="text-2xl sm:text-3xl font-black text-emerald-700 tracking-tight">{activeWhatsAppCount}</div>
+          <div className="text-[11px] text-[#475569] font-semibold mt-1">Active course cohorts</div>
         </div>
 
       </div>
@@ -167,11 +167,11 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({ 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         {/* Left Column: Recent Courses Table (7 cols) */}
-        <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-100 p-6 shadow-xs space-y-4">
+        <div className="lg:col-span-7 bg-white rounded-3xl border border-[#C8D7E8] p-6 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-base font-black text-[#0F172A] tracking-tight">Recent Courses</h2>
-              <p className="text-xs text-slate-400">Latest active curriculum tracks</p>
+              <p className="text-xs text-[#475569] font-medium">Latest active curriculum tracks</p>
             </div>
             <button
               onClick={() => onNavigate('admin_courses')}

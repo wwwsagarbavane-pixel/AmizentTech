@@ -120,14 +120,13 @@ const LmsAppInner: React.FC<LmsAppInnerProps> = ({ onExitLms }) => {
   }
 
   return (
-    <div className="h-screen w-screen overflow-hidden flex bg-[#F2F5FA] text-[#0B1B2B] relative select-none">
+    <div className="h-screen w-screen overflow-hidden flex bg-[#EAF1F8] text-[#0F172A] relative select-none">
       {/* Mobile App Splash Loading Animation */}
       <AppLoadingSplash brandName="AMIZENT" durationMs={700} />
 
-      {/* Ambient glassmorphism glowing mesh orbs */}
-      <div className="fixed top-[-10%] left-[15%] w-[650px] h-[650px] rounded-full bg-blue-200/40 blur-[130px] pointer-events-none z-0" />
-      <div className="fixed top-[35%] right-[-8%] w-[550px] h-[550px] rounded-full bg-sky-200/35 blur-[140px] pointer-events-none z-0" />
-      <div className="fixed bottom-[-10%] left-[25%] w-[600px] h-[600px] rounded-full bg-indigo-100/40 blur-[140px] pointer-events-none z-0" />
+      {/* Subtle ambient background glow */}
+      <div className="fixed top-[-10%] left-[15%] w-[600px] h-[600px] rounded-full bg-blue-300/20 blur-[130px] pointer-events-none z-0" />
+      <div className="fixed top-[35%] right-[-8%] w-[500px] h-[500px] rounded-full bg-sky-300/20 blur-[140px] pointer-events-none z-0" />
 
       {/* 1. Left Fixed Sidebar (Hidden on mobile, expands as drawer when mobileSidebarOpen) */}
       <LmsSidebar
